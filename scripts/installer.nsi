@@ -31,7 +31,7 @@ SetCompressor /SOLID lzma
   !error "Pass /DROOT=path\to\repository"
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "windows-all-in-one-utility-${VERSION}-setup.exe"
+  !define OUT_FILE "puffy-${VERSION}-setup.exe"
 !endif
 
 !define APP_NAME "Puffy"

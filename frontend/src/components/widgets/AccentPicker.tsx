@@ -7,7 +7,7 @@ import { useWallpaper } from './useWallpaper';
 
 const SWATCHES = { midnight: 'Sapphire', cyan: 'Cyan', blue: 'Blue', violet: 'Violet', ember: 'Red', amber: 'Amber', lime: 'Lime' };
 
-const FIRST_COLOUR = '#3b8bff';
+const FIRST_COLOUR = '#0a84ff';
 
 interface Swatch {
   label: string;

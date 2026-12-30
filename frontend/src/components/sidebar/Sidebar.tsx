@@ -53,29 +53,39 @@ const GROUP_ICON: Record<RouteGroup, typeof Gauge> = {
   system: Wrench,
 };
 
-function TreeChild({ route, last, active, badge, onSelect }: { route: RouteDef; last: boolean; active: boolean; badge: string | undefined; onSelect: () => void }) {
+const GROUP_TINT: Record<RouteGroup, string> = {
+  home: 'var(--accent)',
+  monitor: 'var(--cat-documents)',
+  storage: 'var(--cat-disk)',
+  clean: 'var(--cat-video)',
+  optimize: 'var(--cat-images)',
+  activity: 'var(--cat-system)',
+  booster: 'var(--good)',
+  care: 'var(--cat-code)',
+  desktop: 'var(--accent)',
+  see: 'var(--accent)',
+  open: 'var(--accent)',
+  work: 'var(--accent)',
+  system: 'var(--cat-system)',
+};
+
+function TreeChild({ route, active, badge, onSelect }: { route: RouteDef; active: boolean; badge: string | undefined; onSelect: () => void }) {
   return (
-    <li className="relative pl-[18px]">
-      {!last && <span aria-hidden className="absolute bottom-0 left-0 top-0 w-px" style={{ background: 'var(--tree-line)' }} />}
-      <span
-        aria-hidden
-        className="absolute left-0 top-0 h-1/2 w-[12px] rounded-bl-[8px] border-b border-l"
-        style={{ borderColor: 'var(--tree-line)' }}
-      />
+    <li className="relative">
       <button
         type="button"
         onClick={onSelect}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'relative flex h-9 w-full items-center gap-2 rounded-[10px] px-3 text-left text-[13px] outline-none transition-colors',
-          active ? 'font-semibold text-text' : 'font-medium text-muted hover:text-text',
+          'relative flex h-8 w-full items-center gap-2 rounded-[9px] px-3 text-left text-[12.5px] outline-none transition-colors',
+          active ? 'font-semibold text-text' : 'font-medium text-muted hover:bg-[var(--hover)] hover:text-text',
         )}
       >
         {active && (
           <motion.span
             layoutId="nav-active-pill"
             transition={springSnappy}
-            className="absolute inset-0 rounded-[10px]"
+            className="absolute inset-0 rounded-[9px]"
             style={{
               background: 'rgb(var(--accent-rgb) / 0.14)',
               border: '1px solid rgb(var(--accent-rgb) / 0.28)',
@@ -311,11 +321,20 @@ export function Sidebar() {
                   onClick={() => toggleGroup(group)}
                   aria-expanded={open}
                   className={cn(
-                    'flex h-9 items-center gap-3 rounded-[12px] px-3 text-left text-[13px] font-medium transition-colors hover:bg-[var(--hover)]',
+                    'flex h-9 items-center gap-2.5 rounded-[11px] px-2 text-left text-[13px] font-medium transition-colors hover:bg-[var(--hover)]',
                     containsActive ? 'text-text' : 'text-muted hover:text-text',
                   )}
                 >
-                  <GroupIcon size={17} strokeWidth={1.9} className={cn('shrink-0', containsActive && 'text-accent')} aria-hidden />
+                  <span
+                    className="grid h-6 w-6 shrink-0 place-items-center rounded-[7px]"
+                    style={{
+                      background: `color-mix(in srgb, ${GROUP_TINT[group]} ${containsActive ? '24%' : '15%'}, transparent)`,
+                      color: GROUP_TINT[group],
+                    }}
+                    aria-hidden
+                  >
+                    <GroupIcon size={13.5} strokeWidth={2.1} aria-hidden />
+                  </span>
                   <span className="flex-1 truncate">{GROUP_LABEL[group]}</span>
                   <motion.span animate={{ rotate: open ? 180 : 0 }} transition={springSnappy} className="text-faint">
                     <ChevronDown size={14} aria-hidden />
@@ -328,13 +347,12 @@ export function Sidebar() {
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={springSoft}
-                      className="ml-[20px] overflow-hidden py-0.5"
+                      className="flex flex-col gap-0.5 overflow-hidden py-0.5 pl-7"
                     >
-                      {routes.map((route, index) => (
+                      {routes.map((route) => (
                         <TreeChild
                           key={route.id}
                           route={route}
-                          last={index === routes.length - 1}
                           active={view === route.id}
                           badge={badges[route.id]}
                           onSelect={() => select(route.id)}

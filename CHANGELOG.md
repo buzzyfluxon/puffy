@@ -21,6 +21,15 @@ project adheres to [Semantic Versioning](https://semver.org/).
   concise actions, cleaned up startup item names (hiding `desktop.ini`,
   stripping `.lnk`, neutral dots), and hid the duplicate sidebar PC health
   ring while on the Dashboard.
+- **macOS chrome, Spotlight search, Cleaner & Settings polish:** replaced
+  sidebar tree lines with tinted rounded-square icon badges and clean indented
+  rows, softened window caption-button focus rings, upgraded `Ctrl+K` search
+  to a larger Spotlight-style sheet, added a running-app banner and clearer
+  Quarantine-vs-freed wording in Cleaner, grouped Settings rows with colored
+  icon badges, and synced the widget accent picker default to Sapphire.
+- **Installer & portable archive name:** packaged as `puffy-X.Y.Z-setup.exe`
+  and `puffy-X.Y.Z-portable.zip` (keeping the internal executable name for
+  seamless upgrades).
 - **Release workflow** caches Cargo dependencies for both the app and the
   widgets workspace (`Swatinem/rust-cache`) to speed up release builds.
 

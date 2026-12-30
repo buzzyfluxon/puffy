@@ -1,4 +1,5 @@
-import { Eye, RotateCcw, Save, ShieldCheck } from 'lucide-react';
+import { Activity, Eye, Heart, Info, Palette, RotateCcw, Save, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { BackdropKind, ColorMode, GlassIntensity, MotionLevel, ThemeName } from '../../types/models';
 import { saveSettings, useSettingsStore } from '../../stores/settingsStore';
@@ -71,21 +72,34 @@ function UninstallRow() {
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({ title, hint, icon: Icon, tint = 'var(--accent)', children }: { title: string; hint?: string; icon?: LucideIcon; tint?: string; children: React.ReactNode }) {
   return (
-    <section className="panel glass p-5">
-      <h2 className="marker text-[12px] font-medium uppercase tracking-[0.12em] text-muted">{title}</h2>
-      {hint && <p className="mb-4 mt-1 text-[12px] text-faint">{hint}</p>}
-      <div className={cn('flex flex-col gap-1', !hint && 'mt-4')}>{children}</div>
+    <section className="panel glass overflow-hidden">
+      <div className="flex items-start gap-3 px-5 pb-3 pt-4">
+        {Icon && (
+          <span
+            className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[8px]"
+            style={{ background: `color-mix(in srgb, ${tint} 18%, transparent)`, color: tint }}
+            aria-hidden
+          >
+            <Icon size={15} strokeWidth={2} aria-hidden />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h2 className="font-display text-[14.5px] font-semibold tracking-tight text-text">{title}</h2>
+          {hint && <p className="mt-0.5 text-[12px] text-faint">{hint}</p>}
+        </div>
+      </div>
+      <div className="flex flex-col divide-y divide-[var(--border)] border-t border-[var(--border)] px-3 pb-1">{children}</div>
     </section>
   );
 }
 
 function Row({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg px-2 py-2 transition-colors hover:bg-surface-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-[var(--hover)]">
       <div className="min-w-[200px] flex-1">
-        <p className="text-[13.5px]">{title}</p>
+        <p className="text-[13.5px] font-medium text-text">{title}</p>
         {description && <p className="text-[12px] text-faint">{description}</p>}
       </div>
       <div className="flex max-w-full items-center gap-2">{children}</div>
@@ -132,7 +146,7 @@ export function SettingsPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <Section title="Appearance" hint="Changes preview right away. Save keeps them; leaving Settings without saving puts the old look back.">
+      <Section title="Appearance" icon={Palette} tint="var(--accent)" hint="Changes preview right away. Save keeps them; leaving Settings without saving puts the old look back.">
         <AppearancePreviewBar />
         <Row title="Color mode" description="Light frosted glass, dark glass, or follow Windows">
           <SegmentedControl
@@ -207,7 +221,7 @@ export function SettingsPage() {
         </Row>
       </Section>
 
-      <Section title="Live numbers">
+      <Section title="Live numbers" icon={Activity} tint="var(--cat-code)">
         <Row title="Network unit" description="Bytes or bits per second">
           <SegmentedControl
             label="Network unit"
@@ -233,7 +247,7 @@ export function SettingsPage() {
         </Row>
       </Section>
 
-      <Section title="General">
+      <Section title="General" icon={SlidersHorizontal} tint="var(--cat-system)">
         <Row title="Start minimized" description="Open quietly instead of showing the window">
           <Switch
             checked={settings.startMinimized}
@@ -267,7 +281,7 @@ export function SettingsPage() {
         </Row>
       </Section>
 
-      <Section title="Administrator">
+      <Section title="Administrator" icon={ShieldCheck} tint="var(--warn)">
         <Row
           title="Elevation"
           description={
@@ -299,14 +313,14 @@ export function SettingsPage() {
         </Row>
       </Section>
 
-      <Section title="About">
+      <Section title="About" icon={Info} tint="var(--cat-documents)">
         <Row title="Version" description="Puffy">
           <span className="numeric text-[12.5px] text-muted">v{appVersion}</span>
         </Row>
         <UninstallRow />
       </Section>
 
-      <Section title="Credits" hint="The people whose open source work is part of this app.">
+      <Section title="Credits" icon={Heart} tint="var(--cat-video)" hint="The people whose open source work is part of this app.">
         <Credits />
       </Section>
     </div>

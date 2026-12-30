@@ -95,6 +95,7 @@ export function CleanerPage() {
   const chosenBytes = chosen.reduce((sum, target) => sum + (plans.get(target)?.totalBytes ?? 0), 0);
   const foundBytes = [...plans.values()].reduce((sum, plan) => sum + plan.totalBytes, 0);
   const busyScanning = scanning.size > 0;
+  const openApps = [...new Set(chosen.flatMap((target) => plans.get(target)?.runningApps ?? []))];
 
   const toggle = (target: CleanTarget) =>
     setSelected((current) => {
@@ -138,7 +139,8 @@ export function CleanerPage() {
             </p>
             <p className="mt-2 text-[12.5px] text-muted">
               {chosen.length} of {CLEAN_TARGETS.length} categories selected ·{' '}
-              <span className="font-semibold text-text">{formatBytes(chosenBytes)}</span> will be cleaned. Files are quarantined for 30 days first.
+              <span className="font-semibold text-text">{formatBytes(chosenBytes)}</span> will move to{' '}
+              <span className="font-semibold text-text">Quarantine</span> (recoverable for 30 days — empty Quarantine to reclaim disk space immediately).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -151,16 +153,17 @@ export function CleanerPage() {
           </div>
         </div>
         {lastReports && (
-          <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="callout callout-good relative mt-4 flex items-center gap-2 text-[12.5px] text-text">
+          <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="callout callout-good relative mt-4 flex flex-wrap items-center gap-2 text-[12.5px] text-text">
             <Check size={14} className="text-good" aria-hidden />
-            Cleaned {formatBytes(freed)}.
-            {restorable && (
+            {restorable ? (
               <>
-                Changed your mind?
+                Moved {formatBytes(freed)} to Quarantine.
                 <button type="button" className="font-semibold text-accent underline-offset-2 hover:underline" onClick={() => navigate('quarantine')}>
-                  Restore from quarantine
+                  Open Quarantine to free space or restore
                 </button>
               </>
+            ) : (
+              <>Freed {formatBytes(freed)} directly.</>
             )}
           </motion.p>
         )}
@@ -169,6 +172,12 @@ export function CleanerPage() {
         )}
       </GlassCard>
 
+      {openApps.length > 0 && (
+        <p className="callout callout-warn flex items-center gap-2 text-[12.5px] text-text">
+          <AlertTriangle size={14} className="shrink-0 text-warn" aria-hidden />
+          Close {openApps.join(', ')} before cleaning selected caches to avoid locked files and slowdowns.
+        </p>
+      )}
       {!elevated && (
         <p className="callout callout-warn flex items-center gap-2 text-[12.5px] text-text">
           <ShieldAlert size={14} className="text-warn" aria-hidden />

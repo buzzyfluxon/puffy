@@ -28,7 +28,7 @@ Get-ChildItem $dist -File -ErrorAction SilentlyContinue | Remove-Item -Force
 # -- Portable zip ------------------------------------------------------------
 # portable.flag makes the app keep settings, quarantine, audit log and logs in
 # the data\ folder beside the exe, so the whole app lives inside the zip.
-$portableName = "windows-all-in-one-utility-$clean-portable"
+$portableName = "puffy-$clean-portable"
 $stage = Join-Path $dist $portableName
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'data') | Out-Null
@@ -75,7 +75,7 @@ if (-not $makensis) {
     if ($bundled) { $makensis = $bundled.FullName; break }
   }
 }
-$setup = Join-Path $dist "windows-all-in-one-utility-$clean-setup.exe"
+$setup = Join-Path $dist "puffy-$clean-setup.exe"
 if ($makensis) {
   & $makensis /V2 "/DVERSION=$clean" "/DSOURCE_EXE=$exe" "/DUPDATER_EXE=$updater" "/DWIDGETS_EXE=$widgets" "/DUNINSTALLER_EXE=$uninstaller" "/DROOT=$root" "/DOUT_FILE=$setup" (Join-Path $root 'scripts/installer.nsi')
   if ($LASTEXITCODE -ne 0) { throw "makensis failed with $LASTEXITCODE" }

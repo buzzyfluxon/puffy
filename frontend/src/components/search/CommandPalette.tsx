@@ -153,7 +153,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-24 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[14vh] backdrop-blur-md"
       style={{ background: 'var(--scrim)' }}
       role="presentation"
       onClick={onClose}
@@ -162,11 +162,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         role="dialog"
         aria-modal="true"
         aria-label="Search everything"
-        className="glass-raised animate-rise-in w-full max-w-xl overflow-hidden rounded-[var(--r-lg)]"
+        className="glass-raised animate-rise-in w-full max-w-2xl overflow-hidden rounded-[var(--r-xl)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
-          <Search size={14} className="text-muted" aria-hidden />
+        <div className="flex items-center gap-3 border-b border-border px-5 py-4">
+          <Search size={18} className="shrink-0 text-accent" aria-hidden />
           <input
             ref={inputRef}
             value={query}
@@ -194,13 +194,13 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             aria-expanded
             aria-controls="search-results"
             aria-activedescendant={activeId ? `search-${activeId}` : undefined}
-            className="flex-1 bg-transparent text-[13px] text-text outline-none placeholder:text-faint"
+            className="flex-1 bg-transparent font-display text-[16px] tracking-tight text-text outline-none placeholder:text-faint"
           />
-          <kbd className="rounded border border-border px-1.5 py-0.5 text-[10px] text-faint">Esc</kbd>
+          <kbd className="rounded-md border border-border px-2 py-0.5 text-[10.5px] font-medium text-faint">Esc</kbd>
         </div>
-        <ul id="search-results" role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto py-1">
+        <ul id="search-results" role="listbox" aria-label="Results" className="max-h-[22rem] overflow-y-auto p-2">
           {results.length === 0 && (
-            <li className="px-4 py-6 text-center text-[13px] text-muted">
+            <li className="px-4 py-8 text-center text-[13px] text-muted">
               Nothing matches “{query}”.
             </li>
           )}
@@ -210,19 +210,19 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 type="button"
                 onMouseMove={() => setActive(index)}
                 onClick={() => choose(result)}
-                className={`flex w-full flex-col items-start gap-0.5 px-4 py-2 text-left transition-colors ${
-                  index === active ? 'bg-surface-2' : ''
+                className={`flex w-full items-center justify-between gap-3 rounded-[11px] px-3.5 py-2.5 text-left transition-colors ${
+                  index === active ? 'bg-[rgb(var(--accent-rgb)/0.14)]' : 'hover:bg-[var(--hover)]'
                 }`}
               >
-                <span className={`text-[13.5px] ${index === active ? 'text-accent' : 'text-text'}`}>
+                <span className={`min-w-0 flex-1 truncate text-[13.5px] font-medium ${index === active ? 'text-text' : 'text-text'}`}>
                   {result.title}
                 </span>
-                <span className="text-[11px] text-muted">{result.trail}</span>
+                <span className="shrink-0 text-[11px] text-muted">{result.trail}</span>
               </button>
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between border-t border-border px-4 py-1.5 text-[10.5px] text-faint">
+        <div className="flex items-center justify-between border-t border-border px-5 py-2 text-[11px] text-faint">
           <span>↑↓ to move · Enter to open</span>
           <span className="numeric">{results.length} result{results.length === 1 ? '' : 's'}</span>
         </div>
