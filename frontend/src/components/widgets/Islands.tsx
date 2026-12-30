@@ -1,0 +1,96 @@
+import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
+import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
+import { springSoft } from '../../lib/motion';
+import { useWidgetsStore } from '../../stores/widgetsStore';
+import type { WidgetOptions } from '../../types/widgets';
+import { Button, IconButton } from '../ui/Button';
+import { Switch } from '../ui/Switch';
+import { ISLANDS, islandInfo } from './catalog';
+import { smaller } from './fit';
+import { gathered, moveInBar } from './groups';
+import { useIslandSwitch } from './useIslandSwitch';
+import { Note } from './WidgetsFrame';
+
+function Item({ id, on, children }: { id: string; on: boolean; children: ReactNode }) {
+  const { icon: Icon, label, hint } = islandInfo(id);
+  return (
+    <motion.li layout transition={springSoft} className="flex items-center gap-3 border-b border-[var(--border)] py-2">
+      <Icon size={17} className={on ? 'shrink-0 text-accent' : 'shrink-0 text-faint'} aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className={on ? 'text-[13px] font-medium text-text' : 'text-[13px] font-medium text-muted'}>{label}</p>
+        <p className="truncate text-[11.5px] text-muted" title={hint}>{hint}</p>
+      </div>
+      {children}
+    </motion.li>
+  );
+}
+
+const LIST = 'grid grid-cols-1 gap-x-10 xl:grid-cols-2';
+
+export function Islands({ options }: { options: WidgetOptions }) {
+  const order = gathered(options.islands, options);
+  const set = useWidgetsStore((s) => s.set);
+  const { change, now, dialog } = useIslandSwitch(options);
+  const off = ISLANDS.filter((island) => !order.includes(island.id)).map((island) => island.id);
+  return (
+    <div>
+      {now.size < 1 && !options.shrink && (
+        <div className="mb-3">
+          <Note tone="warn">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span className="min-w-[200px] flex-1">The bar is too full for this screen, so some widgets or app icons are left out.</span>
+              <Button size="sm" variant="secondary" onClick={() => set('shrink', true)}>Make it fit</Button>
+            </div>
+          </Note>
+        </div>
+      )}
+      {now.size < 1 && options.shrink && (
+        <p className="mb-2 text-[12px] text-muted">
+          {now.full ? 'Even at the smallest size not everything fits. Switch something off to see all of it.' : `Everything is ${smaller(now.size)} smaller, so that all of it fits.`}
+        </p>
+      )}
+      <ol className={LIST} aria-label="On the bar">
+        {order.map((id, index) => {
+          const { label, fixed } = islandInfo(id);
+          const [left, right] = [moveInBar(order, index, -1, options), moveInBar(order, index, 1, options)];
+          return (
+            <Item key={id} id={id} on>
+              <span className="flex">
+                <IconButton icon={ArrowLeft} label={`Move ${label} left`} size={14} disabled={left === order} onClick={() => set('islands', left)} />
+                <IconButton icon={ArrowRight} label={`Move ${label} right`} size={14} disabled={right === order} onClick={() => set('islands', right)} />
+              </span>
+              {fixed ? (
+                <span className="grid w-[38px] place-items-center text-faint" title="Always on the bar">
+                  <Lock size={14} aria-label="Always on the bar" />
+                </span>
+              ) : (
+                <Switch label={`Show ${label}`} checked onChange={() => change(id)} />
+              )}
+            </Item>
+          );
+        })}
+      </ol>
+      {off.length > 0 && (
+        <>
+          <p className="mt-5 text-[12.5px] font-semibold text-muted">Not on the bar</p>
+          <ul className={LIST} aria-label="Not on the bar">
+            {off.map((id) => (
+              <Item key={id} id={id} on={false}>
+                <Switch label={`Show ${islandInfo(id).label}`} checked={false} onChange={() => change(id)} />
+              </Item>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="mt-4 flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-medium text-text">Make room for all widgets</p>
+          <p className="text-[11.5px] leading-snug text-muted">Everything gets a little smaller when the bar is full. Otherwise some of it is left out.</p>
+        </div>
+        <Switch label="Make room for all widgets" checked={options.shrink} onChange={() => set('shrink', !options.shrink)} />
+      </div>
+      {dialog}
+    </div>
+  );
+}

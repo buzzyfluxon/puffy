@@ -1,0 +1,153 @@
+import { Activity, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { invoke } from '../lib/bridge';
+import { onBackendEvent } from '../lib/events';
+import { useKeyboardSettings } from '../keyboard/useKeyboardSettings';
+import { VoiceSwitch } from '../keyboard/VoiceSwitch';
+import { prettyHotkey } from './keys';
+import { cn } from '../lib/cn';
+import type { AppSettings } from '../types/models';
+import { Switch } from '../components/ui/Switch';
+import { OverlayControls, type ControlSection } from './OverlayControls';
+import { OverlayPreview } from './OverlayPreview';
+import { useLiveSnapshot } from './useLiveSnapshot';
+import { useOverlaySettings } from './useOverlaySettings';
+
+const TABS: { id: string; label: string; sections: ControlSection[] }[] = [
+  { id: 'all', label: 'All', sections: ['monitors', 'metrics', 'layout', 'position', 'style', 'shortcut'] },
+  { id: 'stats', label: 'Statistics', sections: ['metrics'] },
+  { id: 'layout', label: 'Layout', sections: ['layout', 'position', 'monitors'] },
+  { id: 'style', label: 'Style', sections: ['style', 'shortcut'] },
+];
+
+const PANEL_CLOSE_EVENT = 'overlay://panel-close';
+const closeWindow = () => void invoke('overlay_panel_close').catch(() => {});
+
+export function OverlayPanel() {
+  const { settings, update, error } = useOverlaySettings();
+  const snapshot = useLiveSnapshot();
+  const keyboard = useKeyboardSettings();
+  const [hotkeys, setHotkeys] = useState<string[]>([]);
+  const [tab, setTab] = useState('all');
+  const [closing, setClosing] = useState(false);
+  const [motionLevel, setMotionLevel] = useState<AppSettings['motionLevel']>('full');
+  const osReduce = useReducedMotion();
+  const still = motionLevel === 'off' || osReduce === true;
+  const close = () => setClosing(true);
+
+  useEffect(() => {
+    if (closing && still) closeWindow();
+  }, [closing, still]);
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    let disposed = false;
+    void onBackendEvent<null>(PANEL_CLOSE_EVENT, () => setClosing(true)).then((fn) => {
+      if (disposed) fn();
+      else unlisten = fn;
+    });
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.mode = 'dark';
+    root.dataset.glass = 'normal';
+    invoke<AppSettings>('get_settings')
+      .then((app) => {
+        root.dataset.theme = app.theme;
+        root.dataset.motion = app.motionLevel;
+        setMotionLevel(app.motionLevel);
+      })
+      .catch(() => {});
+    invoke<string[]>('overlay_hotkeys').then(setHotkeys).catch(() => {});
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setClosing(true);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  if (!settings) return null;
+  const sections = TABS.find((item) => item.id === tab)?.sections ?? TABS[0]!.sections;
+
+  return (
+    <div className="h-screen overflow-hidden">
+      <motion.div
+        className="overlay-panel flex h-full flex-col overflow-hidden rounded-r-[22px] border-r border-[var(--glass-border)]"
+        initial={still ? false : { x: '-100%', opacity: 0 }}
+        animate={closing && !still ? { x: '-100%', opacity: 0 } : { x: 0, opacity: 1 }}
+        transition={{ duration: closing ? 0.22 : 0.32, ease: closing ? [0.4, 0, 1, 1] : [0.16, 1, 0.3, 1] }}
+        onAnimationComplete={() => {
+          if (closing) closeWindow();
+        }}
+      >
+        <header className="flex items-center gap-3 px-5 pb-3 pt-5">
+          <span className="grid h-10 w-10 place-items-center rounded-[13px] text-accent" style={{ background: 'rgb(var(--accent-rgb) / 0.16)' }}>
+            <Activity size={19} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-[18px] font-semibold tracking-tight text-text">Performance overlay</h1>
+            <p className="text-[11.5px] text-muted">
+              <kbd className="rounded border border-[var(--border)] px-1 font-mono text-[10.5px]">{prettyHotkey(settings.hotkey)}</kbd> or Esc to close
+            </p>
+          </div>
+          <button type="button" onClick={close} aria-label="Close overlay controls" className="icon-btn">
+            <X size={17} aria-hidden />
+          </button>
+        </header>
+
+        <div className="mx-5 flex items-center justify-between gap-3 rounded-[16px] border px-4 py-3" style={{ borderColor: settings.enabled ? 'rgb(var(--accent-rgb) / 0.6)' : 'var(--border)', background: settings.enabled ? 'rgb(var(--accent-rgb) / 0.12)' : 'var(--surface-sunken)' }}>
+          <div>
+            <p className="text-[14px] font-semibold text-text">{settings.enabled ? 'Overlay is on' : 'Overlay is off'}</p>
+            <p className="text-[11.5px] text-muted">{settings.metrics.length} statistics · {settings.layout}</p>
+          </div>
+          <Switch label="Show the overlay" checked={settings.enabled} onChange={() => void update({ enabled: !settings.enabled })} />
+        </div>
+
+        {keyboard.settings && (
+          <div className="mx-5 mt-2 flex flex-col gap-2 rounded-[16px] border border-[var(--border)] px-4 py-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[13px] font-semibold text-text">Keyboard</p>
+                <p className="text-[11.5px] text-muted">{keyboard.settings.enabled ? 'Your key presses are on the screen' : 'Keys and mouse on the screen'}</p>
+              </div>
+              <Switch label="Show the keys on the screen" checked={keyboard.settings.enabled} onChange={() => void keyboard.update({ enabled: !keyboard.settings?.enabled })} />
+            </div>
+            <VoiceSwitch checked={keyboard.settings.voiceDot} onChange={(voiceDot) => void keyboard.update({ voiceDot })} />
+          </div>
+        )}
+
+        {error && (
+          <p className="callout callout-bad mx-5 mt-3 text-[12px] text-text" role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className="mx-5 mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Overlay options">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => setTab(item.id)}
+              className={cn('rounded-full px-3 py-1 text-[12px] font-medium transition-colors', tab === item.id ? 'bg-[rgb(var(--accent-rgb)/0.16)] text-accent' : 'text-muted hover:text-text')}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pb-5 [&>*]:shrink-0">
+          <div className="shrink-0">
+            <OverlayPreview settings={settings} snapshot={snapshot} />
+          </div>
+          <OverlayControls settings={settings} update={update} snapshot={snapshot} hotkeys={hotkeys} sections={sections} />
+        </div>
+      </motion.div>
+    </div>
+  );
+}

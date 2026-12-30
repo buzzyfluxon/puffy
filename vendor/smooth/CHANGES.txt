@@ -1,0 +1,218 @@
+Changes to Smooth 0.6.0 for Windows All-in-One Utility
+======================================================
+
+2026-12-29 (Smooth 0.7.0)
+- While nobody uses the computer, all but the cards and the bar can be blurred (overlay.rs, desk.rs, app.rs,
+  platform/idle.rs, core/desk.rs, views/settings.rs, lang).
+- Taken from Smooth 0.7.0, merged with the changes below:
+  core: agents, applist, bluetooth, bubble, calc, codes, counters, date, edit, feeds, flow, gpu, hush, i18n, ics, lang,
+  looks, quickadd, release, removal, search, secrets, start (only the pins of Windows), stash, stats, store, tasks,
+  toast; tests.
+  platform: apps, audio, badges, clipboard, counters, files, gpu, headset, hotspot, image, media, net, notify, power,
+  privacy, stats, tray, vpn, wallpaper, web; parts of util and wins; sleep with Modern Standby.
+  shell: badges and progress on the icons (ui.rs, surface.rs, state.rs, views/bar.rs), clicks that go to the program of
+  a notification (acts.rs), copied keys are not kept (clips.rs), weather by the hour, towns with their region, the
+  wallpaper of one screen, languages in three columns (views/menu.rs).
+- Not taken yet, because they need the bar of 0.7.0, which was rebuilt: a bar at the left or right edge and with two
+  ends, islands per screen, folders in Start, virtual desktops, the graphics card, words of songs, touch, right to left.
+- Languages that came with 0.7.0 show our own texts in English (i18n.rs, WHOLE). Arabic and Persian are understood, but
+  cannot be chosen.
+
+2026-12-29
+- Calls: who is calling, from a notification or a program's call window, and
+  answer or decline through UI Automation where it is sure which button is which
+  (platform calls.rs, docs/calls.md).
+
+2026-12-28
+- A downloads island and its panel for Steam, Epic, the Microsoft Store, other
+  launchers and browsers; options [downloads] sources and tell (platform
+  downloads.rs, procs.rs, apps.rs, shell views/downloads.rs, views/bar.rs,
+  app.rs, render.rs, core config.rs, layout.rs, lang).
+
+2026-12-27
+- Based on Smooth 0.6.0 (it was 0.5.0 before).
+- It no longer looks for or installs new versions of itself; they come with the
+  app (update.rs, app.rs, views/settings.rs).
+- --install and --uninstall are gone; the app brings and removes it
+  (install.rs, main.rs).
+- --reload: the running copy takes over a changed settings file without a
+  restart (win.rs, app.rs, main.rs).
+- The hidden window says whether the program runs as a trial (win.rs, app.rs).
+- --forget: no longer start with Windows, and disconnect from Claude Code, for
+  the app's uninstaller (install.rs, main.rs).
+- Quick settings have no Power tile on a computer without a battery; the Sound
+  tile takes the whole row (views/quick.rs).
+- --render: "desktop" paints a computer without a battery, and "layers" also
+  has the network and screen time islands (render.rs).
+- Glass behind the windows of other programs: File Explorer, Settings and classic
+  menus, and if wanted Notepad, Calculator, Terminal, all others. A window of its own lies
+  behind each, and a Windows style lets it show through; new ones come up with a
+  spring. --restore, the guard and the next start put them back (glassed.rs,
+  pane.rs, sheets.rs, wins.rs, win.rs, app.rs, guard.rs, main.rs, config.rs,
+  views/settings.rs, lang).
+- Start opens above its button, or at a chosen place; growing out of the pill is
+  a choice now (config.rs, overlay.rs, app.rs, acts.rs, views/settings.rs).
+- The apps can stay in the middle of the screen while the rest of the bar grows
+  outwards; what has no room on one side goes to the other (core/layout.rs, shell/layout.rs, config.rs, views/settings.rs).
+- Glass behind the whole bar while a window is maximised (glass.rs, overlay.rs,
+  app.rs, wins.rs, config.rs, views/settings.rs).
+- A search in the settings that shows the rows of all pages (views/settings.rs,
+  state.rs, input.rs, acts.rs, app.rs, render.rs).
+- It calls itself Desktop Utility; Smooth and its author are named under About.
+  Folders, entries and windows keep the name Smooth (core/lib.rs, views).
+- Shutting down and restarting follow the fast startup setting, have a second way
+  to ask Windows, and say why when it refuses (util.rs, jobs.rs, acts.rs, app.rs,
+  input.rs, render.rs).
+- Behind each window the glass fits that window, dark or light; the one in use is
+  clearer, and how much text gives way to the glass is a choice (glassed.rs,
+  pane.rs, sheets.rs, config.rs, views/settings.rs, lang).
+- The islands start in another order, with the button for the desktop in the corner,
+  where it stays when more are added (config.rs, views/settings.rs).
+- Tray icons come to the bar by themselves; those the user takes off stay off
+  (config.rs, app.rs, views/settings.rs, lang).
+- When the islands do not fit, everything can get a little smaller instead of some
+  of them being left out (core/layout.rs, config.rs, overlay.rs, app.rs,
+  views/settings.rs, lang).
+- A trial has a guard as well, for the windows with glass (guard.rs, main.rs).
+- --reload keeps the settings in use when the file can't be read (config.rs, app.rs).
+- At the end of a session the taskbar is given back once, not by every window (win.rs).
+- It comes back at sign-in if it was on when the computer was turned off: --signin,
+  and a note when the user turns it off. Switching "Start with Windows" off marks the
+  entry instead of removing it (install.rs, main.rs, acts.rs, util.rs).
+- --session: a short-lived copy sleeps, restarts or shuts down where the running one
+  may not, because a program with administrator rights started it (util.rs, main.rs).
+- Saving a file waits for a moment when something else holds it (store.rs).
+- A task manager with the pages and the menu of the one in Windows, as an island
+  (platform: machine.rs, procs.rs, services.rs, startup.rs; views/taskman.rs,
+  views/menu.rs, views/bar.rs, jobs.rs, acts.rs, app.rs, state.rs, config.rs,
+  layout.rs, render.rs, lang).
+- Each screen can be switched off for the bar and then keeps the taskbar of Windows
+  (util.rs, taskbar.rs, config.rs, app.rs, overlay.rs, views/settings.rs, lang).
+- The lists of the task manager have a scroll bar that can be dragged (ui.rs, surface.rs,
+  input.rs, render.rs, views/taskman.rs).
+- The glass behind the whole bar can come with any open window, has a strength, and is
+  in the menu of the bar (config.rs, app.rs, overlay.rs, glass.rs, views/menu.rs,
+  views/settings.rs, lang).
+- Single programs, such as Paint, can have glass without all others (config.rs,
+  glassed.rs, app.rs, views/settings.rs).
+- The search of Start knows all of the Windows settings and the control panel, from the
+  lists Windows keeps (tasks.rs), programs and places as in the Run box, and shows all
+  results in a list that scrolls (search.rs, start.rs, input.rs, files.rs, core search.rs).
+- New island "batteries": wireless devices and how full they are (batteries.rs,
+  battery_ids.rs, both after BatteryHub, github.com/ferloom/
+  Wireless-Device-Battery-Monitor, GPL-3.0; bar.rs, widgets.rs, app.rs, lang).
+  The names of ATK, VXE and VGN mice are in mouse_names.rs, from ATK Control
+  (github.com/NasirA1991/atk-control, MIT).
+- Notifications can come down from the top of the screen, and the shadow can be turned
+  down, up or off (overlay.rs, bar.rs, app.rs, uia.rs, config.rs, settings.rs, lang).
+  Ideas: github.com/fursonek/smooth/pull/808, 840 and 865, by piotr-krupa and
+  ChamathSadaru; written anew.
+- A test that the program ends without a crash after drawing (shell/tests/ends_well.rs).
+- The logo of the widgets is on the Start button and on the program (ui.rs, surface.rs,
+  res/logo.png, res/smooth.ico). It is not part of Smooth.
+- Panels fly out of the island or icon they belong to and back into it (lib.rs of
+  motion, glass.rs, surface.rs, overlay.rs).
+- A window with glass is a normal one while it moves or Windows animates it, and while
+  others cover it. The glass comes back once it rests, and is the blurred wallpaper
+  unless "Live" is chosen (sheets.rs, glassed.rs, pane.rs, app.rs, config.rs, lang).
+- The setting "Automatically hide the taskbar" of Windows is only switched on where the
+  place of the hidden taskbar would be left empty, follows the user when they change it,
+  and is checked when it is given back (taskbar.rs, app.rs, overlay.rs).
+- With several screens: only the bar on the screen with the game steps aside, screens
+  that come and go keep the right taskbar, and the windows of the bar are put back after
+  sleep (app.rs, overlay.rs, taskbar.rs).
+- The shadow is softer, has nothing below the glass, ends at the next island and is also
+  at the glass behind the whole bar; that of dragged things follows the setting (glass.rs,
+  play.rs, overlay.rs, clips.rs, render.rs).
+- The accent of a picture is the colour one sees in it, worked out in OKLab (after Björn
+  Ottosson, public domain); that of Windows is the shade Windows shows. The blurred
+  wallpaper keeps its colours and lies as Windows shows it (shapes/color.rs, util.rs,
+  wallpaper.rs, image.rs, jobs.rs, state.rs, app.rs, views/settings.rs).
+- The glass behind the whole bar can have the colour of the window beside it, or one of
+  the user's own, and the islands on it go with that (glass.rs, glassed.rs, overlay.rs,
+  app.rs, jobs.rs, config.rs, views/settings.rs, lang).
+- The levels of wireless devices are read every 90 seconds also while the bar is being used (batteries.rs).
+- The search button, downloads and the voice chat are on the bar from the start, and are put on
+  an older bar once (config.rs, `bar.offered`).
+- The icons of NVIDIA and AMD in the notification area are stood in for when they do not
+  come by themselves (makers.rs, tray.rs, acts.rs, menu.rs).
+- "Task Manager" opens the one of the widgets from Start, its search and its menu (search.rs,
+  acts.rs, menu.rs).
+- The voice chat goes by the icon of Discord for who is muted or deafened, who speaks and whose
+  microphone is only open, with the same signs on the bar (voice.rs, app.rs, state.rs, views/bar.rs).
+- An island for the games of Steam (platform/steam.rs, views/steam.rs, core/feeds.rs, lang).
+- Several islands can share one glass, as sections of it, with a panel that opens around them and
+  slides from one to the next (config.rs, layout.rs, overlay.rs, surface.rs, compose/glass.rs).
+- Notifications wait for each other, and the island for them comes and goes as a small round one with
+  a ring that runs down (notes.rs, app.rs, overlay.rs, views/bar.rs, compose/parts.rs).
+- The app is told about the microphone of a call while it shows it, too (voiceview.rs, win.rs, app.rs).
+- "End process tree" is offered for apps, too, and for every process (taskman.rs, procs.rs).
+- A notification in the home panel has a right-click menu, with muting its program
+  (state.rs, views/home.rs, views/menu.rs).
+- The task manager names the guard as a helper (views/taskman.rs, lang).
+- The name of the program in Windows (build.rs).
+- A voice chat island: there only while Discord, TeamSpeak, Teams, Zoom, Skype or
+  Slack records from a microphone, with a ring while something is heard, and a panel
+  with time, level, volume and mute (platform/voice.rs, audio.rs, app.rs, bar.rs,
+  views/widgets.rs, config.rs, lang).
+- A search button: asks once which browser, then opens it in a small window above the
+  bar; a right-click menu with the browsers (platform/browsers.rs, smallwin.rs,
+  shell/web.rs, app.rs, acts.rs, input.rs, state.rs, views, config.rs, lang).
+- The search button opens a panel with the search of Start (views/widgets.rs, start.rs,
+  state.rs, app.rs, acts.rs, input.rs, uia.rs, render.rs); middle click opens the browser.
+- A browser no longer passes the small window on to its next one: a new window of that
+  shape is given the ordinary one back, and closing from the button's menu does so out of
+  sight (core/placement.rs, platform/smallwin.rs, browsers.rs, shell/web.rs, store.rs,
+  lang). Browser profiles are only read.
+- "New private window" (InPrivate, Incognito) in the menu of a browser on the bar and
+  in Start (views/menu.rs, platform/browsers.rs).
+- Alt+Tab can show the windows as a stack in space or as a row with the others turned aside
+  and reflections in the floor: switcher.style and switcher.reflections (config.rs, new:
+  space.rs and stage.rs of compose, hall.rs and views/switch3d.rs of shell; gfx.rs,
+  painter.rs, thumbs.rs, motion lib.rs, wins.rs, win.rs, overlay.rs, input.rs, app.rs,
+  state.rs, render.rs, views/settings.rs, lang). Look and proportions after "Alt+Tab
+  Flip 3D" by caliberda (github.com/ramensoftware/windhawk-mods, MIT); no code from there.
+- A calm spring counts as settled when it really is (motion lib.rs).
+- Cards on the wallpaper, behind all windows, and on the picture of the lock screen
+  (core/desk.rs; shell: desk.rs, cards.rs, lock.rs, views/desk.rs, views/letters.rs; platform/lockscreen.rs;
+  painter.rs, edit.rs, config.rs, app.rs, acts.rs, input.rs, state.rs, jobs.rs, icons.rs, win.rs, util.rs,
+  views/menu.rs, views/settings.rs, lang). How they stay on the desktop when Windows shows it is
+  after Rainmeter (github.com/rainmeter/rainmeter, GPL-2.0), as an idea: no code of it is used.
+- --arrange: the running copy lets the user arrange them (main.rs, win.rs).
+- --render: "desk", "lockscreen", "gallery-dark" and "cards" paint them (render.rs).
+- A settings file with cards that cannot be read is kept before it is saved without them, and no copy
+  of a broken file takes the place of one with other lost cards: config.broken-2.toml (config.rs).
+- Shortcuts over programs that run as administrator, whose keys Windows does not show us: the app
+  this comes with hands them over while it runs as administrator, and brings windows to the front
+  there (new: platform/above.rs; keys.rs, util.rs, wins.rs, app.rs, input.rs). Pasting into such a
+  program says that Ctrl+V does it (clips.rs).
+- The keys are watched anew whenever another window comes to the front, as other programs and Windows
+  itself can stop the hook. A key that waited too long is for Windows alone, and one the app hands over
+  counts only once it is confirmed. If the switcher of Windows opens nevertheless, switcher.txt says so
+  (keys.rs, above.rs, wins.rs, input.rs, hall.rs).
+- Alt+Tab in space does without what a single window cannot give, is tried again at once when it
+  fails, and never gives up for good; switcher.txt says why the grid was shown (stage.rs, gfx.rs,
+  hall.rs, overlay.rs).
+- An island at the top of the screen for what goes on right now (core/notch.rs; shell: notch.rs,
+  views/notch.rs, notch_picture.rs). It has windows of its own, off from the start: config.rs
+  ([notch]), app.rs, state.rs, acts.rs, input.rs, layout.rs, jobs.rs, uia.rs, surface.rs, ui.rs,
+  render.rs, views/mod.rs, views/settings.rs, lang. What it shows leaves the bar and the pill.
+  Its pill has icons only and says with text what is new, or text all the time ([notch] small).
+- Glass can hang from the edge of the screen with only its lower corners round (glass.rs, painter.rs).
+  From "A dynamic island at the top of the screen" by dayumcodes (github.com/fursonek/smooth/pull/45,
+  GPL-3.0), written anew for this version.
+- The bars of the music can go up and down by themselves in the compositor (parts.rs), and there is a
+  spring for that island (motion lib.rs).
+- An appointment knows the address of its meeting on the internet (ics.rs).
+- --notch opens or closes the island with the keyboard, --notch-test shows a sample (main.rs, win.rs).
+- --render: "notch-music", "notch-four", "notch-call" and others paint it (render.rs, notch_picture.rs).
+- --render: clock=h12, h24 or auto writes the time that way, and "steam-sample" and "bar-steam" have games that
+  do not exist (render.rs).
+- The shortcuts of Windows on the desktop can be hidden, always or while nobody uses the computer
+  (platform/deskicons.rs, desk.rs, cards.rs, app.rs, guard.rs, main.rs, core/desk.rs, views/settings.rs, lang).
+- A ring around a browser on the bar shows its download (platform/webload.rs, downloads.rs, state.rs, app.rs, ui.rs,
+  surface.rs, parts.rs, views/bar.rs, views/settings.rs, core/config.rs, lang).
+- The card of the song in the island at the top says and changes how loud the player is (views/notch.rs, notch.rs, app.rs,
+  acts.rs, platform/audio.rs).
+- The cards on the desktop can come only while nobody uses the computer (platform/idle.rs, cards.rs, desk.rs, app.rs,
+  jobs.rs, core/desk.rs, views/settings.rs, lang).

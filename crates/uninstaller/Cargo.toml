@@ -1,0 +1,29 @@
+[package]
+name = "utility-uninstaller"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Removes Puffy, installed or portable, and nothing else."
+
+[[bin]]
+name = "utility-uninstaller"
+path = "src/main.rs"
+
+[dependencies]
+core-files = { path = "../core-files" }
+core-system = { path = "../core-system" }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

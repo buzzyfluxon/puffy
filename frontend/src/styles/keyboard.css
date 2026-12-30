@@ -1,0 +1,252 @@
+@layer components {
+  .kb-overlay {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: calc(var(--u) * 0.6);
+    padding: calc(var(--u) * 0.1);
+    color: var(--hud-white);
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+  .kb-overlay[data-mouse='left'] {
+    flex-direction: row-reverse;
+  }
+  .kb-cell {
+    position: absolute;
+    padding: calc(var(--u) * 0.05);
+  }
+  .kb-key {
+    position: relative;
+    display: grid;
+    height: 100%;
+    place-items: center;
+    border: 1px solid rgb(var(--kb-rim-rgb) / 0.26);
+    border-top-color: rgb(var(--kb-rim-rgb) / 0.46);
+    border-radius: calc(var(--u) * 0.22);
+    background:
+      linear-gradient(180deg, rgb(var(--kb-rim-rgb) / 0.17), rgb(var(--kb-rim-rgb) / 0.02) 55%),
+      rgb(var(--kb-glass-rgb) / var(--kb-a));
+    box-shadow:
+      0 calc(var(--u) * 0.06) calc(var(--u) * 0.16) rgb(var(--kb-shade-rgb) / 0.4),
+      inset 0 1px 0 rgb(var(--kb-rim-rgb) / 0.14);
+    font-size: calc(var(--u) * 0.36);
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgb(var(--kb-shade-rgb) / 0.75);
+    transition: transform 120ms var(--ease-out);
+  }
+  .kb-key[data-long='true'] {
+    font-size: calc(var(--u) * 0.26);
+  }
+  .kb-key > span {
+    position: relative;
+    z-index: 1;
+  }
+  .kb-key::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: var(--kb-press);
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+  .kb-key[data-on='true'] {
+    color: var(--kb-press-ink);
+    text-shadow: none;
+  }
+  .kb-key[data-on='true']::after {
+    opacity: 0.82;
+  }
+  .kb-key[data-on='true']::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--u) * 0.1);
+    right: calc(var(--u) * 0.1);
+    width: calc(var(--u) * 0.14);
+    height: calc(var(--u) * 0.14);
+    border-radius: 50%;
+    background: var(--kb-press-ink);
+  }
+  .kb-icon {
+    display: block;
+  }
+
+  .kb-key[data-down='true'] {
+    color: var(--kb-press-ink);
+    text-shadow: none;
+    transform: translateY(1px) scale(0.95);
+    transition: none;
+  }
+  .kb-key[data-down='true']::after {
+    opacity: 1;
+    transition: none;
+  }
+
+  .kb-mouse {
+    flex-shrink: 0;
+    overflow: visible;
+    filter: drop-shadow(0 2px 4px rgb(var(--kb-shade-rgb) / 0.4));
+  }
+  .kb-face {
+    fill: rgb(var(--kb-glass-rgb) / var(--kb-a));
+    stroke: rgb(var(--kb-rim-rgb) / 0.55);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .kb-lit {
+    fill: var(--kb-press);
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+  .kb-part[data-down='true'] .kb-lit {
+    opacity: 1;
+    transition: none;
+  }
+  .kb-tick {
+    fill: none;
+    stroke: var(--kb-press);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+  .kb-tick[data-down='true'] {
+    opacity: 1;
+    transition: none;
+  }
+
+  .kb-overlay[data-style='outline'] .kb-key {
+    border: 2px solid var(--hud-white);
+    background: rgb(var(--kb-glass-rgb) / calc(var(--kb-a) * 0.5));
+    box-shadow: 0 1px 3px rgb(var(--kb-shade-rgb) / 0.6);
+  }
+  .kb-overlay[data-style='outline'] .kb-key::after {
+    inset: -2px;
+  }
+  .kb-overlay[data-style='outline'] .kb-face {
+    fill: rgb(var(--kb-glass-rgb) / calc(var(--kb-a) * 0.5));
+    stroke: var(--hud-white);
+    stroke-width: 2.4;
+  }
+
+  .kb-voice {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgb(var(--kb-rim-rgb) / 0.3);
+    border-radius: 50%;
+    background: rgb(var(--kb-glass-rgb) / max(var(--kb-a), 0.72));
+    box-shadow: 0 1px 3px rgb(var(--kb-shade-rgb) / 0.45);
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) linear,
+      box-shadow var(--dur-fast) linear;
+  }
+  .kb-voice > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity var(--dur-fast) linear;
+  }
+  .kb-voice-disc {
+    width: 58%;
+    height: 58%;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    transition:
+      opacity var(--dur-fast) linear,
+      background-color var(--dur-fast) linear,
+      border-color var(--dur-fast) linear;
+  }
+  .kb-voice:not([data-state='0']) {
+    opacity: 1;
+  }
+  .kb-voice[data-state='1'] .kb-voice-disc {
+    border-color: rgb(var(--good-rgb) / 0.6);
+    background: rgb(var(--good-rgb) / 0.35);
+    opacity: 1;
+  }
+  .kb-voice[data-state='2'] {
+    box-shadow:
+      0 0 0 2px rgb(var(--good-rgb) / 0.45),
+      0 0 calc(var(--u) * 0.4) rgb(var(--good-rgb) / 0.8);
+  }
+  .kb-voice[data-state='2'] .kb-voice-disc {
+    border-color: var(--good);
+    background: var(--good);
+    opacity: 1;
+  }
+  .kb-voice-muted,
+  .kb-voice-deaf {
+    color: var(--bad);
+  }
+  .kb-voice[data-state='3'] .kb-voice-muted,
+  .kb-voice[data-state='4'] .kb-voice-deaf {
+    opacity: 1;
+  }
+  :root[data-motion='off'] .kb-voice,
+  :root[data-motion='off'] .kb-voice > * {
+    transition: none;
+  }
+
+  .kb-picker {
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    min-width: 640px;
+  }
+  .kb-pick {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    padding: 0.15cqw;
+    font-size: 1.25cqw;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .kb-pick > span {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.8cqw;
+    background: var(--surface-sunken);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .kb-pick:hover > span {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .kb-pick[aria-pressed='true'] > span {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .kb-pick:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-radius: 0.9cqw;
+  }
+}
+:root[data-motion='reduced'] .kb-key[data-down='true'] {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-key,
+  .kb-key::after,
+  .kb-lit,
+  .kb-tick,
+  .kb-voice,
+  .kb-voice > * {
+    transition: none;
+  }
+  .kb-key[data-down='true'] {
+    transform: none;
+  }
+}

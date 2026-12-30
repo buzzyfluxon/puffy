@@ -1,0 +1,25 @@
+# Build output
+/target/
+/frontend/dist/
+/dist/
+/frontend/node_modules/
+
+# Tauri generated
+/crates/app/gen/
+
+# Local settings
+/.claude/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.log
+
+# Local build tools (e.g. NSIS for scripts/package-release.ps1), kept out of
+# target/ so `cargo clean` doesn't delete them.
+/.tools/
+
+# Output of `smooth --render layers` for the browser preview (see widgetMocks.ts)
+/frontend/public/widget-preview/

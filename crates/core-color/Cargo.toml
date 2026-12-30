@@ -1,0 +1,29 @@
+[package]
+name = "core-color"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Display colours: grades every monitor on its own, with gamma ramps and the graphics driver."
+
+[dependencies]
+core-system = { path = "../core-system" }
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_UI_ColorSystem",
+] }
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { version = "0.101", features = [
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }

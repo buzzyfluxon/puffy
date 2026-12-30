@@ -1,0 +1,43 @@
+[package]
+name = "core-metrics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "System telemetry sampling and hardware providers."
+
+[dependencies]
+core-model = { path = "../core-model" }
+sysinfo = "0.40"
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+nvml-wrapper = { version = "0.13", optional = true }
+wmi = "0.18"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_Etw",
+    "Win32_System_IO",
+    "Win32_System_Memory",
+    "Win32_System_Performance",
+    "Win32_System_Time",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# The live frame-rate test draws real DirectX frames.
+[target.'cfg(windows)'.dev-dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+] }
+
+[features]
+default = ["nvidia"]
+nvidia = ["dep:nvml-wrapper"]

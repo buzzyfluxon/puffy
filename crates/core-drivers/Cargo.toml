@@ -1,0 +1,32 @@
+[package]
+name = "core-drivers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Driver Booster: device inventory, Windows Update driver offers, backup/rollback, game components and hot fixes."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+# The versions core-update uses, too.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+sha2 = "0.11"
+# The copy core-storage brings.
+rusqlite = { version = "0.44", features = ["bundled"] }
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+wmi = "0.18"
+winreg = "0.56"
+windows = { version = "0.62", features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_UpdateAgent",
+    "Win32_System_Variant",
+] }

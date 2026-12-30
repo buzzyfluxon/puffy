@@ -1,0 +1,89 @@
+import { MotionGlobalConfig } from 'motion/react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useChanges } from '../stores/changesStore';
+import type { AppSettings } from '../types/models';
+import { bridgeAvailable, invoke } from './bridge';
+
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+function subscribeSystemDark(onChange: () => void) {
+  const query = window.matchMedia(DARK_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+export function useSystemDark(): boolean {
+  return useSyncExternalStore(
+    subscribeSystemDark,
+    () => window.matchMedia(DARK_QUERY).matches,
+    () => false,
+  );
+}
+
+export function resolveMode(mode: AppSettings['mode'], systemDark: boolean): 'light' | 'dark' {
+  if (mode === 'system') return systemDark ? 'dark' : 'light';
+  return mode;
+}
+
+export const APPEARANCE_LABELS = {
+  'Color mode': 'mode',
+  'Accent theme': 'theme',
+  'Glass intensity': 'glassIntensity',
+  Motion: 'motionLevel',
+  'Window backdrop': 'backdrop',
+} as const satisfies Record<string, keyof AppSettings>;
+
+export function usePreviewSettings(settings: AppSettings | null): AppSettings | null {
+  const changes = useChanges((s) => s.changes);
+  return useMemo(() => {
+    if (!settings) return settings;
+    const preview: Record<string, unknown> = { ...settings };
+    for (const change of changes) {
+      const key = change.section === 'Settings' ? APPEARANCE_LABELS[change.label as keyof typeof APPEARANCE_LABELS] : undefined;
+      if (key && change.after !== undefined) preview[key] = change.after;
+    }
+    return preview as unknown as AppSettings;
+  }, [settings, changes]);
+}
+
+export function useAppearance(settings: AppSettings | null): 'light' | 'dark' {
+  const systemDark = useSystemDark();
+  const resolved = resolveMode(settings?.mode ?? 'light', systemDark);
+
+  useEffect(() => {
+    if (!settings) return;
+    const root = document.documentElement;
+    root.dataset.mode = resolved;
+    root.dataset.theme = settings.theme;
+    root.dataset.glass = settings.glassIntensity;
+    root.dataset.motion = settings.motionLevel;
+    MotionGlobalConfig.skipAnimations = settings.motionLevel === 'off';
+  }, [settings, resolved]);
+
+  const backdrop = settings?.backdrop;
+  const mode = settings?.mode;
+  useEffect(() => {
+    if (!backdrop || !mode) return;
+    const root = document.documentElement;
+    const painted = 'mesh';
+    if (!bridgeAvailable) {
+      root.dataset.backdrop = painted;
+      return;
+    }
+    let cancelled = false;
+    invoke<'mica' | 'acrylic' | 'glass' | 'none'>('window_apply_backdrop', { resolvedMode: resolved, backdrop, mode })
+      .then((applied) => {
+        if (cancelled) return;
+        root.dataset.backdrop = applied === 'none' ? 'mesh' : applied === 'mica' ? 'native' : 'wallpaper';
+        root.dataset.material = applied;
+      })
+      .catch(() => {
+        if (!cancelled) root.dataset.backdrop = painted;
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [backdrop, mode, resolved]);
+
+  return resolved;
+}

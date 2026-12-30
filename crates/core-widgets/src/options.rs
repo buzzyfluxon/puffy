@@ -1,0 +1,1121 @@
+// Copyright 2026 Tahsan Ahmed Rafat and contributors
+// SPDX-License-Identifier: Apache-2.0
+
+
+use std::path::Path;
+
+use serde_json::{Map, Value as Json, json};
+use toml_edit::{Array, DocumentMut, Item, Table, value};
+
+use crate::WidgetError;
+
+enum Kind {
+    Switch(bool),
+    Choice(&'static [&'static str]),
+    Accent,
+    BarColour,
+    IconSize,
+    Islands,
+    Groups,
+    GlassApps,
+    DownloadSources,
+    Activities,
+    Text(usize),
+    Whole(i64, i64, i64),
+    Share(f64, f64, f64),
+    List(fn(&str) -> bool),
+    Town,
+    Cards,
+}
+
+const LIST_MAX: usize = 100;
+
+fn is_web_address(text: &str) -> bool {
+    text.starts_with("https://") && text.len() > 12 && is_plain(text)
+}
+fn is_source(text: &str) -> bool {
+    is_web_address(text) || (text.ends_with(".json") && is_plain(text))
+}
+pub(crate) fn is_program(text: &str) -> bool {
+    text.len() > 4
+        && text.ends_with(".exe")
+        && is_plain(text)
+        && text == text.to_lowercase()
+        && !text.contains(['\\', '/', ':', '"'])
+}
+fn is_plain(text: &str) -> bool {
+    text.chars().count() <= 2000 && !text.trim().is_empty() && !text.chars().any(char::is_control)
+}
+
+struct Field {
+    name: &'static str,
+    section: &'static str,
+    key: &'static str,
+    kind: Kind,
+}
+
+const fn field(name: &'static str, section: &'static str, key: &'static str, kind: Kind) -> Field {
+    Field {
+        name,
+        section,
+        key,
+        kind,
+    }
+}
+
+const FIELDS: &[Field] = &[
+    field(
+        "theme",
+        "look",
+        "theme",
+        Kind::Choice(&["auto", "dark", "light"]),
+    ),
+    field(
+        "glass",
+        "look",
+        "glass",
+        Kind::Choice(&["live", "wallpaper", "solid"]),
+    ),
+    field("accent", "look", "accent", Kind::Accent),
+    field("glassApps", "look", "glass_apps", Kind::GlassApps),
+    field(
+        "glassExcept",
+        "look",
+        "glass_except",
+        Kind::List(is_program),
+    ),
+    field("glassAlso", "look", "glass_also", Kind::List(is_program)),
+    field("glassMotion", "look", "glass_spring", Kind::Switch(false)),
+    field(
+        "glassBehind",
+        "look",
+        "glass_behind",
+        Kind::Choice(&["wallpaper", "live"]),
+    ),
+    field(
+        "glassText",
+        "look",
+        "glass_text",
+        Kind::Choice(&["balanced", "clear", "glass"]),
+    ),
+    field(
+        "motion",
+        "look",
+        "style",
+        Kind::Choice(&["springy", "calm"]),
+    ),
+    field(
+        "size",
+        "general",
+        "size",
+        Kind::Choice(&["normal", "small", "large", "larger"]),
+    ),
+    field("edge", "bar", "edge", Kind::Choice(&["bottom", "top"])),
+    field(
+        "startAt",
+        "bar",
+        "start_at",
+        Kind::Choice(&["apps", "pill", "left", "middle", "right"]),
+    ),
+    field(
+        "hide",
+        "bar",
+        "hide",
+        Kind::Choice(&["never", "covered", "always"]),
+    ),
+    field("iconSize", "bar", "icon_size", Kind::IconSize),
+    field(
+        "barGlass",
+        "bar",
+        "shelf",
+        Kind::Choice(&["maximised", "always", "never", "open"]),
+    ),
+    field(
+        "barGlassStrength",
+        "bar",
+        "shelf_strength",
+        Kind::Share(1.0, 0.15, 1.0),
+    ),
+    field("barColour", "bar", "shelf_colour", Kind::BarColour),
+    field(
+        "barColourStrength",
+        "bar",
+        "shelf_tint",
+        Kind::Share(1.0, 0.0, 1.0),
+    ),
+    field("appsInMiddle", "bar", "apps_in_middle", Kind::Switch(true)),
+    field("shrink", "bar", "shrink", Kind::Switch(false)),
+    field("trayAuto", "bar", "tray_auto", Kind::Switch(true)),
+    field("allScreens", "bar", "all_screens", Kind::Switch(true)),
+    field(
+        "screensOff",
+        "bar",
+        "screens_off",
+        Kind::List(crate::screens::is_key),
+    ),
+    field(
+        "floatingPanels",
+        "bar",
+        "floating_panels",
+        Kind::Switch(false),
+    ),
+    field("magnify", "bar", "magnify", Kind::Switch(true)),
+    field("islands", "bar", "order", Kind::Islands),
+    field("combine", "bar", "combine", Kind::Switch(false)),
+    field("groups", "bar", "groups", Kind::Groups),
+    field("music", "home", "media", Kind::Switch(true)),
+    field("timer", "home", "timer", Kind::Switch(true)),
+    field("stash", "home", "stash", Kind::Switch(true)),
+    field("todo", "home", "todo", Kind::Switch(true)),
+    field("notifications", "home", "notifications", Kind::Switch(true)),
+    field("calendar", "home", "calendar", Kind::Switch(true)),
+    field(
+        "replaceTaskbar",
+        "general",
+        "replace_taskbar",
+        Kind::Switch(true),
+    ),
+    field("winKey", "general", "win_key", Kind::Switch(true)),
+    field("altTab", "general", "alt_tab", Kind::Switch(true)),
+    field(
+        "switcherStyle",
+        "switcher",
+        "style",
+        Kind::Choice(&["grid", "flip", "cover"]),
+    ),
+    field(
+        "switcherReflections",
+        "switcher",
+        "reflections",
+        Kind::Switch(true),
+    ),
+    field("clipboardKey", "general", "clips_key", Kind::Switch(true)),
+    field("clipboardHistory", "feeds", "clipboard", Kind::Switch(true)),
+    field("skipSecrets", "feeds", "skip_secrets", Kind::Switch(true)),
+    field("language", "general", "language", Kind::Choice(LANGUAGES)),
+    field("name", "general", "name", Kind::Text(60)),
+    field(
+        "clock",
+        "general",
+        "clock",
+        Kind::Choice(&["auto", "h24", "h12"]),
+    ),
+    field(
+        "weekStartsMonday",
+        "general",
+        "week_starts_monday",
+        Kind::Switch(true),
+    ),
+    field("volumeKeys", "general", "media_keys", Kind::Switch(true)),
+    field("stepAside", "games", "step_aside", Kind::Switch(true)),
+    field("tint", "look", "tint", Kind::Share(0.62, 0.3, 0.95)),
+    field("font", "look", "font", Kind::Text(80)),
+    field(
+        "speed",
+        "look",
+        "speed",
+        Kind::Choice(&["normal", "relaxed", "snappy"]),
+    ),
+    field("scrollTitles", "look", "marquee", Kind::Switch(true)),
+    field("albumColour", "look", "album_colour", Kind::Switch(true)),
+    field(
+        "appsOn",
+        "bar",
+        "apps_on",
+        Kind::Choice(&["everywhere", "main-and-own", "own"]),
+    ),
+    field("reserveSpace", "bar", "reserve_space", Kind::Switch(true)),
+    field(
+        "middleClickCloses",
+        "bar",
+        "middle_click_closes",
+        Kind::Switch(false),
+    ),
+    field("labels", "bar", "labels", Kind::Switch(true)),
+    field("badges", "bar", "badges", Kind::Switch(true)),
+    field(
+        "diskShows",
+        "bar",
+        "disk",
+        Kind::Choice(&["free", "activity"]),
+    ),
+    field("hiddenApps", "bar", "hidden_apps", Kind::List(is_plain)),
+    field(
+        "focusMinutes",
+        "home",
+        "focus_minutes",
+        Kind::Whole(25, 1, 240),
+    ),
+    field(
+        "searchEngine",
+        "search",
+        "engine",
+        Kind::Choice(&["google", "duck-duck-go", "bing", "brave"]),
+    ),
+    field(
+        "searchBrowser",
+        "search",
+        "browser",
+        Kind::Choice(&[
+            "",
+            "msedge",
+            "chrome",
+            "firefox",
+            "brave",
+            "opera",
+            "opera-gx",
+            "vivaldi",
+            "chromium",
+            "yandex",
+            "librewolf",
+            "waterfox",
+            "zen",
+            "floorp",
+            "mullvad",
+            "palemoon",
+            "seamonkey",
+            "thorium",
+            "iridium",
+            "cent",
+            "comet",
+        ]),
+    ),
+    field(
+        "searchWindow",
+        "search",
+        "window",
+        Kind::Choice(&["medium", "small", "large", "full"]),
+    ),
+    field("findFiles", "search", "files", Kind::Switch(true)),
+    field("recentFiles", "search", "recent", Kind::Switch(true)),
+    field("allApps", "search", "all_apps", Kind::Switch(true)),
+    field(
+        "doNotDisturb",
+        "alerts",
+        "do_not_disturb",
+        Kind::Switch(false),
+    ),
+    field("alertsInPill", "alerts", "in_pill", Kind::Switch(true)),
+    field("alertSeconds", "alerts", "seconds", Kind::Whole(6, 2, 60)),
+    field("loginCodes", "alerts", "codes", Kind::Switch(true)),
+    field("screenshots", "alerts", "shots", Kind::Switch(true)),
+    field(
+        "agents",
+        "alerts",
+        "agents",
+        Kind::Choice(&["off", "needed", "all"]),
+    ),
+    field("muted", "alerts", "muted", Kind::List(is_plain)),
+    field("noteIsland", "alerts", "island", Kind::Switch(false)),
+    field(
+        "noteIslandSize",
+        "alerts",
+        "island_size",
+        Kind::Choice(&["auto", "small", "normal", "large"]),
+    ),
+    field(
+        "noteIslandOn",
+        "alerts",
+        "island_on",
+        Kind::Choice(&["active", "main", "every"]),
+    ),
+    field(
+        "noteIslandSpeed",
+        "alerts",
+        "island_speed",
+        Kind::Choice(&["smooth", "fast", "slow"]),
+    ),
+    field("shadow", "look", "shadow", Kind::Switch(true)),
+    field(
+        "shadowStrength",
+        "look",
+        "shadow_strength",
+        Kind::Share(1.0, 0.0, 1.5),
+    ),
+    field("aiClaude", "ai", "claude", Kind::Switch(true)),
+    field("aiCodex", "ai", "codex", Kind::Switch(true)),
+    field("aiT3", "ai", "t3", Kind::Switch(true)),
+    field("aiSources", "ai", "sources", Kind::List(is_source)),
+    field(
+        "aiDetail",
+        "ai",
+        "detail",
+        Kind::Choice(&["rings", "numbers", "names"]),
+    ),
+    field("aiCount", "ai", "count", Kind::Choice(&["left", "used"])),
+    field(
+        "aiLimit",
+        "ai",
+        "number",
+        Kind::Choice(&["fullest", "session", "week"]),
+    ),
+    field("aiWarn", "ai", "warn", Kind::Switch(true)),
+    field("town", "weather", "town", Kind::Town),
+    field(
+        "units",
+        "weather",
+        "units",
+        Kind::Choice(&["celsius", "fahrenheit"]),
+    ),
+    field(
+        "calendars",
+        "feeds",
+        "calendars",
+        Kind::List(is_web_address),
+    ),
+    field("github", "feeds", "github", Kind::Text(60)),
+    field(
+        "downloadSources",
+        "downloads",
+        "sources",
+        Kind::DownloadSources,
+    ),
+    field("downloadsTell", "downloads", "tell", Kind::Switch(true)),
+    field("downloadsRing", "downloads", "ring", Kind::Switch(false)),
+    field("notchOn", "notch", "on", Kind::Switch(false)),
+    field("notchShow", "notch", "show", Kind::Activities),
+    field(
+        "notchScreens",
+        "notch",
+        "screens",
+        Kind::Choice(&["main", "active", "every"]),
+    ),
+    field(
+        "notchWhen",
+        "notch",
+        "when",
+        Kind::Choice(&["running", "always", "news"]),
+    ),
+    field("notchSeconds", "notch", "seconds", Kind::Whole(10, 3, 60)),
+    field("notchHover", "notch", "hover", Kind::Switch(true)),
+    field("notchBarToo", "notch", "bar_too", Kind::Switch(false)),
+    field("notchGames", "notch", "games", Kind::Switch(false)),
+    field(
+        "notchSmall",
+        "notch",
+        "small",
+        Kind::Choice(&["icons", "text"]),
+    ),
+    field(
+        "notchLook",
+        "notch",
+        "look",
+        Kind::Choice(&["black", "glass"]),
+    ),
+    field("notchSize", "notch", "size", Kind::Share(1.0, 0.8, 1.4)),
+    field("desktopOn", "desktop", "on", Kind::Switch(false)),
+    field("lockOn", "desktop", "lock", Kind::Switch(false)),
+    field(
+        "desktopIcons",
+        "desktop",
+        "icons",
+        Kind::Choice(&["show", "idle", "hide"]),
+    ),
+    field(
+        "desktopShown",
+        "desktop",
+        "shown",
+        Kind::Choice(&["always", "idle"]),
+    ),
+    field("desktopBlur", "desktop", "blur", Kind::Switch(false)),
+    field(
+        "desktopIconsAfter",
+        "desktop",
+        "icons_after",
+        Kind::Whole(30, 3, 3600),
+    ),
+    field("desktopItems", "desktop", "items", Kind::Cards),
+];
+
+const LANGUAGES: &[&str] = &[
+    "auto", "en", "id", "ca", "da", "de", "et", "es", "fr", "hr", "it", "lv", "lt", "hu", "nl",
+    "nb", "pl", "pt", "ro", "sk", "sl", "sr", "fi", "sv", "vi", "tr", "cs", "el", "bg", "ru", "uk",
+    "kk", "hi", "bn", "th", "ja", "zh-cn", "zh-tw", "ko",
+];
+
+const ISLANDS: &[&str] = &[
+    "status",
+    "pill",
+    "apps",
+    "memory",
+    "cpu",
+    "disk",
+    "network",
+    "ai",
+    "github",
+    "screen-time",
+    "wallpaper",
+    "tray",
+    "show-desktop",
+    "task-manager",
+    "batteries",
+    "voice",
+    "search",
+    "downloads",
+    "steam",
+];
+const ACTIVITIES: &[&str] = &[
+    "calls",
+    "voice",
+    "timer",
+    "agents",
+    "camera",
+    "downloads",
+    "music",
+    "events",
+    "messages",
+    "devices",
+    "charging",
+    "volume",
+];
+
+const DOWNLOAD_SOURCES: &[&str] = &[
+    "steam",
+    "epic",
+    "ea",
+    "ubisoft",
+    "battle-net",
+    "gog",
+    "store",
+    "browsers",
+];
+const GLASS_APPS: &[&str] = &[
+    "explorer",
+    "settings",
+    "menus",
+    "notepad",
+    "calculator",
+    "terminal",
+    "others",
+];
+const DEFAULT_ISLANDS: &[&str] = &[
+    "disk",
+    "memory",
+    "search",
+    "pill",
+    "apps",
+    "cpu",
+    "downloads",
+    "voice",
+    "tray",
+    "status",
+    "ai",
+    "steam",
+    "show-desktop",
+];
+const DEFAULT_GROUP: &[&str] = &["disk", "memory", "cpu"];
+const GROUPS_MAX: usize = 4;
+const FIXED_ISLANDS: &[&str] = &["status", "pill", "apps"];
+
+const DEFAULT_ICON_SIZE: f64 = 26.0;
+const ICON_SIZES: std::ops::RangeInclusive<f64> = 16.0..=32.0;
+
+fn is_accent(text: &str) -> bool {
+    matches!(text, "" | "windows")
+        || text.strip_prefix('#').is_some_and(|digits| {
+            digits.len() == 6 && digits.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
+}
+
+fn is_bar_colour(text: &str) -> bool {
+    text == "app" || (text != "windows" && is_accent(text))
+}
+
+impl Kind {
+    fn default(&self) -> Json {
+        match self {
+            Kind::Switch(on) => json!(on),
+            Kind::Choice(choices) => json!(choices[0]),
+            Kind::Accent => json!(""),
+            Kind::BarColour => json!("app"),
+            Kind::IconSize => json!(DEFAULT_ICON_SIZE),
+            Kind::Islands => json!(DEFAULT_ISLANDS),
+            Kind::Groups => json!([DEFAULT_GROUP]),
+            Kind::GlassApps => json!(GLASS_APPS),
+            Kind::DownloadSources => json!(DOWNLOAD_SOURCES),
+            Kind::Activities => json!(ACTIVITIES),
+            Kind::Text(_) => json!(""),
+            Kind::Whole(default, ..) => json!(default),
+            Kind::Share(default, ..) => json!(default),
+            Kind::List(_) => json!([]),
+            Kind::Town => Json::Null,
+            Kind::Cards => crate::cards::defaults(),
+        }
+    }
+
+    fn read(&self, item: &Item) -> Option<Json> {
+        match self {
+            Kind::Switch(_) => item.as_bool().map(Json::from),
+            Kind::Choice(choices) => item
+                .as_str()
+                .filter(|text| choices.contains(text))
+                .map(Json::from),
+            Kind::Accent => item.as_str().filter(|text| is_accent(text)).map(Json::from),
+            Kind::BarColour => item
+                .as_str()
+                .filter(|text| is_bar_colour(text))
+                .map(Json::from),
+            Kind::IconSize => item
+                .as_float()
+                .or_else(|| item.as_integer().map(|size| size as f64))
+                .filter(|size| ICON_SIZES.contains(size))
+                .map(Json::from),
+            Kind::Text(most) => item
+                .as_str()
+                .filter(|text| text.chars().count() <= *most)
+                .map(Json::from),
+            Kind::Whole(_, least, most) => item
+                .as_integer()
+                .filter(|number| (*least..=*most).contains(number))
+                .map(Json::from),
+            Kind::Share(_, least, most) => item
+                .as_float()
+                .map(|share| (share * 100.0).round() / 100.0)
+                .filter(|share| (*least..=*most).contains(share))
+                .map(Json::from),
+            Kind::Town => {
+                let town = item.as_table_like()?;
+                let text = |key| town.get(key).and_then(Item::as_str);
+                let number = |key| town.get(key).and_then(Item::as_float);
+                Some(json!({
+                    "name": text("name")?,
+                    "region": text("region").unwrap_or_default(),
+                    "lat": number("lat")?,
+                    "lon": number("lon")?,
+                }))
+            }
+            Kind::Cards => crate::cards::read(item),
+            Kind::Groups => item
+                .as_array()?
+                .iter()
+                .map(|group| {
+                    let names = group.as_array()?.iter();
+                    let names: Option<Vec<_>> = names.map(|name| name.as_str()).collect();
+                    names.map(Json::from)
+                })
+                .collect::<Option<Vec<_>>>()
+                .map(Json::from),
+            Kind::Islands
+            | Kind::GlassApps
+            | Kind::DownloadSources
+            | Kind::Activities
+            | Kind::List(_) => item
+                .as_array()?
+                .iter()
+                .map(|island| island.as_str().map(Json::from))
+                .collect::<Option<Vec<_>>>()
+                .map(Json::from),
+        }
+    }
+
+    fn write(&self, new: &Json, old: Option<&Item>) -> Option<Item> {
+        Some(match self {
+            Kind::Switch(_) => value(new.as_bool()?),
+            Kind::Choice(choices) => value(new.as_str().filter(|text| choices.contains(text))?),
+            Kind::Accent => value(new.as_str().filter(|text| is_accent(text))?),
+            Kind::BarColour => value(new.as_str().filter(|text| is_bar_colour(text))?),
+            Kind::IconSize => value(
+                new.as_f64()
+                    .filter(|size| ICON_SIZES.contains(size))?
+                    .round(),
+            ),
+            Kind::Islands => {
+                let known: Vec<&str> = old
+                    .and_then(Item::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|island| island.as_str())
+                    .chain(ISLANDS.iter().copied())
+                    .collect();
+                let mut order: Vec<&str> = Vec::new();
+                for island in new.as_array()? {
+                    let island = island.as_str().filter(|name| known.contains(name))?;
+                    if !order.contains(&island) {
+                        order.push(island);
+                    }
+                }
+                if !FIXED_ISLANDS.iter().all(|name| order.contains(name)) {
+                    return None;
+                }
+                value(order.into_iter().collect::<Array>())
+            }
+            Kind::Text(most) => {
+                let text = new.as_str()?.trim();
+                let fits = text.chars().count() <= *most && !text.chars().any(char::is_control);
+                value(fits.then_some(text)?)
+            }
+            Kind::Whole(_, least, most) => value(
+                new.as_i64()
+                    .filter(|number| (*least..=*most).contains(number))?,
+            ),
+            Kind::Share(_, least, most) => value(
+                new.as_f64()
+                    .filter(|share| (*least..=*most).contains(share))?,
+            ),
+            Kind::List(allowed) => {
+                let mut list: Vec<&str> = Vec::new();
+                for entry in new.as_array()? {
+                    let had = |text: &str| {
+                        old.and_then(Item::as_array)
+                            .is_some_and(|old| old.iter().any(|item| item.as_str() == Some(text)))
+                    };
+                    let entry = entry.as_str().filter(|text| allowed(text) || had(text))?;
+                    if !list.contains(&entry) {
+                        list.push(entry);
+                    }
+                }
+                value((list.len() <= LIST_MAX).then(|| list.into_iter().collect::<Array>())?)
+            }
+            Kind::Cards => crate::cards::write(new, old)?,
+            Kind::Town if new.is_null() => Item::None,
+            Kind::Town => {
+                let text = |key: &str| new.get(key).and_then(Json::as_str).map(str::trim);
+                let within = |key: &str, most: f64| {
+                    let number = new.get(key).and_then(Json::as_f64);
+                    number.filter(|number| number.abs() <= most)
+                };
+                let mut town = Table::new();
+                town.insert("name", value(text("name").filter(|name| is_plain(name))?));
+                town.insert("region", value(text("region").unwrap_or_default()));
+                town.insert("lat", value(within("lat", 90.0)?));
+                town.insert("lon", value(within("lon", 180.0)?));
+                Item::Table(town)
+            }
+            Kind::Groups => {
+                let groups = new.as_array().filter(|groups| groups.len() <= GROUPS_MAX)?;
+                let mut seen: Vec<&str> = Vec::new();
+                let mut all = Array::new();
+                for group in groups {
+                    let mut list = Array::new();
+                    for name in group.as_array()? {
+                        let name = name.as_str().filter(|name| ISLANDS.contains(name))?;
+                        if !seen.contains(&name) {
+                            seen.push(name);
+                            list.push(name);
+                        }
+                    }
+                    all.push(list);
+                }
+                value(all)
+            }
+            Kind::GlassApps => names(new, GLASS_APPS)?,
+            Kind::DownloadSources => names(new, DOWNLOAD_SOURCES)?,
+            Kind::Activities => names(new, ACTIVITIES)?,
+        })
+    }
+}
+
+fn names(new: &Json, known: &[&str]) -> Option<Item> {
+    let mut list: Vec<&str> = Vec::new();
+    for name in new.as_array()? {
+        let name = name.as_str().filter(|name| known.contains(name))?;
+        if !list.contains(&name) {
+            list.push(name);
+        }
+    }
+    Some(value(list.into_iter().collect::<Array>()))
+}
+
+fn store(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    let partial = path.with_extension("part");
+    std::fs::write(&partial, bytes)?;
+    replace(&partial, path)
+}
+
+fn replace(from: &Path, to: &Path) -> std::io::Result<()> {
+    for wait in [10, 40, 150, 400] {
+        match std::fs::rename(from, to) {
+            Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+                std::thread::sleep(std::time::Duration::from_millis(wait));
+            }
+            result => return result,
+        }
+    }
+    std::fs::rename(from, to)
+}
+
+pub fn same(now: Option<&Json>, given: &Json) -> bool {
+    match (now, given) {
+        (Some(Json::Number(a)), Json::Number(b)) => {
+            let near = |(a, b): (f64, f64)| (a - b).abs() < 0.005;
+            a.as_f64().zip(b.as_f64()).is_some_and(near)
+        }
+        (now, given) => now == Some(given),
+    }
+}
+
+pub fn set_aside(path: &Path) -> Result<(), WidgetError> {
+    let now = std::fs::read(path).ok();
+    let copy = (1..=99)
+        .map(|number| match number {
+            1 => path.with_extension("broken.toml"),
+            _ => path.with_extension(format!("broken-{number}.toml")),
+        })
+        .find(|copy| !copy.exists() || std::fs::read(copy).ok() == now)
+        .unwrap_or_else(|| path.with_extension("broken.toml"));
+    std::fs::rename(path, copy).map_err(|error| WidgetError::Settings(error.to_string()))
+}
+
+pub fn skip_welcome(path: &Path) -> Result<(), WidgetError> {
+    let mut file = load(path)?;
+    let seen = |file: &DocumentMut| {
+        file.get("general")
+            .and_then(|section| section.get("welcomed"))
+            .and_then(Item::as_bool)
+    };
+    if seen(&file) == Some(true) {
+        return Ok(());
+    }
+    if let Some(section) = file
+        .entry("general")
+        .or_insert_with(|| Item::Table(Table::new()))
+        .as_table_like_mut()
+    {
+        section.insert("welcomed", value(true));
+    }
+    store(path, file.to_string().as_bytes())
+        .map_err(|error| WidgetError::Settings(error.to_string()))
+}
+
+fn load(path: &Path) -> Result<DocumentMut, WidgetError> {
+    let text = match std::fs::read(path) {
+        Ok(bytes) if bytes.starts_with(&[0xff, 0xfe]) => {
+            let units: Vec<u16> = bytes[2..]
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|pair| u16::from_le_bytes(*pair))
+                .collect();
+            String::from_utf16_lossy(&units)
+        }
+        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(error) => return Err(WidgetError::Settings(error.to_string())),
+    };
+    text.trim_start_matches('\u{feff}').parse().map_err(|_| {
+        WidgetError::Settings(
+            "the settings file of Smooth can't be read, so it was left alone".to_owned(),
+        )
+    })
+}
+
+pub fn read(path: &Path) -> Result<Map<String, Json>, WidgetError> {
+    let file = load(path)?;
+    Ok(FIELDS
+        .iter()
+        .map(|field| {
+            let item = file.get(field.section).and_then(|it| it.get(field.key));
+            let current = item.and_then(|item| field.kind.read(item));
+            let current = current.unwrap_or_else(|| field.kind.default());
+            (field.name.to_owned(), current)
+        })
+        .collect())
+}
+
+pub fn tray_icons(path: &Path) -> usize {
+    load(path)
+        .ok()
+        .and_then(|file| Some(file.get("bar")?.get("tray_pins")?.as_array()?.len()))
+        .unwrap_or(0)
+        .min(10)
+}
+
+pub fn write(path: &Path, patch: &Map<String, Json>) -> Result<(), WidgetError> {
+    if patch.is_empty() {
+        return Ok(());
+    }
+    let mut file = load(path)?;
+    for (name, new) in patch {
+        let invalid = || WidgetError::Settings(format!("invalid value for \"{name}\""));
+        let field = FIELDS
+            .iter()
+            .find(|field| field.name == name)
+            .ok_or_else(invalid)?;
+        let section = file
+            .entry(field.section)
+            .or_insert_with(|| Item::Table(Table::new()))
+            .as_table_like_mut()
+            .ok_or_else(invalid)?;
+        let item = field.kind.write(new, section.get(field.key));
+        match item.ok_or_else(invalid)? {
+            Item::None => drop(section.remove(field.key)),
+            item => drop(section.insert(field.key, item)),
+        }
+        if name == "islands" && !section.contains_key("offered") {
+            section.insert("offered", value(1));
+        }
+    }
+    let failed = |error: std::io::Error| WidgetError::Settings(error.to_string());
+    let backup = path.with_extension("before-utility.toml");
+    if path.exists() && !backup.exists() {
+        std::fs::copy(path, &backup).map_err(failed)?;
+    }
+    store(path, file.to_string().as_bytes()).map_err(failed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Scratch(std::path::PathBuf);
+
+    impl Scratch {
+        fn new(name: &str, text: Option<&str>) -> Self {
+            let folder =
+                std::env::temp_dir().join(format!("aio-options-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&folder);
+            std::fs::create_dir_all(&folder).unwrap();
+            if let Some(text) = text {
+                std::fs::write(folder.join("config.toml"), text).unwrap();
+            }
+            Self(folder)
+        }
+        fn file(&self) -> std::path::PathBuf {
+            self.0.join("config.toml")
+        }
+        fn text(&self) -> String {
+            std::fs::read_to_string(self.file()).unwrap()
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn patch(json: Json) -> Map<String, Json> {
+        json.as_object().unwrap().clone()
+    }
+
+    #[test]
+    fn a_missing_file_means_defaults() {
+        let scratch = Scratch::new("defaults", None);
+        let options = read(&scratch.file()).unwrap();
+        assert_eq!(options.len(), FIELDS.len());
+        assert_eq!(options["theme"], "auto");
+        assert_eq!(options["islands"], json!(DEFAULT_ISLANDS));
+        assert_eq!(options["iconSize"], 26.0);
+        assert_eq!(options["floatingPanels"], false);
+    }
+
+    #[test]
+    fn changes_one_setting_and_keeps_everything_else() {
+        let before =
+            "# mine\n[look]\ntheme = \"dark\" # evening\ntint = 0.7\n\n[future]\nnew = [1, 2]\n";
+        let scratch = Scratch::new("keeps", Some(before));
+        write(
+            &scratch.file(),
+            &patch(json!({"theme": "light", "edge": "top"})),
+        )
+        .unwrap();
+        let text = scratch.text();
+        for kept in [
+            "# mine",
+            "tint = 0.7",
+            "[future]",
+            "new = [1, 2]",
+            "edge = \"top\"",
+        ] {
+            assert!(text.contains(kept), "{kept} in {text}");
+        }
+        assert_eq!(read(&scratch.file()).unwrap()["theme"], "light");
+        let backup = scratch.file().with_extension("before-utility.toml");
+        assert_eq!(std::fs::read_to_string(&backup).unwrap(), before);
+        write(&scratch.file(), &patch(json!({"theme": "auto"}))).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&backup).unwrap(),
+            before,
+            "the first state is kept"
+        );
+    }
+
+    #[test]
+    fn nothing_is_written_when_one_value_is_wrong() {
+        let scratch = Scratch::new("invalid", Some("[bar]\nedge = \"top\"\n"));
+        for wrong in [
+            json!({"edge": "bottom", "theme": "pink"}),
+            json!({"edge": "bottom", "unknown": true}),
+            json!({"accent": "red"}),
+            json!({"barColour": "windows"}),
+            json!({"barColour": "#12"}),
+            json!({"accent": "#12345"}),
+            json!({"iconSize": 99}),
+            json!({"winKey": "yes"}),
+            json!({"tint": 0.1}),
+            json!({"focusMinutes": 0}),
+            json!({"name": "a\nb"}),
+            json!({"calendars": ["http://example.com/a.ics"]}),
+            json!({"glassExcept": ["Discord.exe"]}),
+            json!({"glassExcept": ["c:\\x\\discord.exe"]}),
+            json!({"town": {"name": "Nowhere", "lat": 100, "lon": 0}}),
+            json!({"language": "xx"}),
+            json!({"screensOff": ["Monitor 2"]}),
+            json!({"glassApps": ["explorer", "browser"]}),
+            json!({"glassApps": "explorer"}),
+            json!({"islands": ["pill", "apps"]}),
+            json!({"islands": ["pill", "apps", "status", "nonsense"]}),
+        ] {
+            assert!(
+                write(&scratch.file(), &patch(wrong.clone())).is_err(),
+                "{wrong}"
+            );
+        }
+        assert_eq!(scratch.text(), "[bar]\nedge = \"top\"\n");
+    }
+
+    #[test]
+    fn islands_are_unique_and_those_of_newer_versions_stay() {
+        let scratch = Scratch::new(
+            "islands",
+            Some("[bar]\norder = [\"pill\", \"moon\", \"apps\", \"status\"]\n"),
+        );
+        let groups = json!([["cpu", "disk"], ["status", "cpu", "ai"], []]);
+        write(
+            &scratch.file(),
+            &patch(json!({ "groups": groups, "combine": true })),
+        )
+        .unwrap();
+        assert_eq!(
+            read(&scratch.file()).unwrap()["groups"],
+            json!([["cpu", "disk"], ["status", "ai"], []])
+        );
+        for wrong in [
+            json!([["moon"]]),
+            json!(["cpu"]),
+            json!([[], [], [], [], []]),
+        ] {
+            assert!(write(&scratch.file(), &patch(json!({ "groups": wrong }))).is_err());
+        }
+
+        let order = json!(["cpu", "status", "pill", "cpu", "moon", "apps"]);
+        write(&scratch.file(), &patch(json!({ "islands": order }))).unwrap();
+        assert_eq!(
+            read(&scratch.file()).unwrap()["islands"],
+            json!(["cpu", "status", "pill", "moon", "apps"])
+        );
+    }
+
+    #[test]
+    fn programs_with_glass_are_written_as_the_widgets_read_them() {
+        let scratch = Scratch::new("glass", None);
+        let default = json!(GLASS_APPS);
+        assert_eq!(read(&scratch.file()).unwrap()["glassApps"], default);
+        write(&scratch.file(), &patch(json!({ "glassApps": [] }))).unwrap();
+        assert_eq!(read(&scratch.file()).unwrap()["glassApps"], json!([]));
+        let apps = json!(["explorer", "terminal", "explorer"]);
+        write(&scratch.file(), &patch(json!({ "glassApps": apps }))).unwrap();
+        assert!(
+            scratch
+                .text()
+                .contains("glass_apps = [\"explorer\", \"terminal\"]"),
+            "{}",
+            scratch.text()
+        );
+    }
+
+    #[test]
+    fn a_town_is_set_and_taken_away_again() {
+        let scratch = Scratch::new("town", Some("[weather]\nunits = \"fahrenheit\"\n"));
+        let town = json!({"name": "Dhaka", "region": "Bangladesh", "lat": 23.71, "lon": 90.41});
+        write(&scratch.file(), &patch(json!({ "town": town }))).unwrap();
+        let options = read(&scratch.file()).unwrap();
+        assert_eq!(options["town"], town);
+        assert_eq!(options["units"], "fahrenheit");
+        write(&scratch.file(), &patch(json!({ "town": null }))).unwrap();
+        assert_eq!(read(&scratch.file()).unwrap()["town"], Json::Null);
+        assert!(!scratch.text().contains("Dhaka"));
+    }
+
+    #[test]
+    fn what_was_in_a_list_before_can_stay_in_it() {
+        let before = "[ai]\nsources = [\"C:\\\\mine\\\\limits.txt\"]\n";
+        let scratch = Scratch::new("lists", Some(before));
+        let more = json!(["C:\\mine\\limits.txt", "https://example.com/limits"]);
+        write(&scratch.file(), &patch(json!({ "aiSources": more }))).unwrap();
+        assert_eq!(read(&scratch.file()).unwrap()["aiSources"], more);
+        let wrong = json!({ "aiSources": ["C:\\other.txt"] });
+        assert!(write(&scratch.file(), &patch(wrong)).is_err());
+    }
+
+    #[test]
+    fn every_setting_is_one_of_the_widgets() {
+        let folder = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../vendor/smooth/crates/core/src"
+        );
+        let source = std::fs::read_to_string(format!("{folder}/config.rs")).unwrap()
+            + &std::fs::read_to_string(format!("{folder}/desk.rs")).unwrap()
+            + &std::fs::read_to_string(format!("{folder}/notch.rs")).unwrap();
+        for field in FIELDS {
+            assert!(
+                source.contains(&format!("pub {}: ", field.key)),
+                "{}.{}",
+                field.section,
+                field.key
+            );
+        }
+        let known = std::fs::read_to_string(format!("{folder}/notch.rs")).unwrap();
+        let list = known.split("pub const ALL").nth(1).unwrap();
+        let list = list.split("];").next().unwrap().to_lowercase();
+        let named: Vec<&str> = list
+            .split("activity::")
+            .skip(1)
+            .map(|name| name.split(',').next().unwrap())
+            .collect();
+        assert_eq!(named, ACTIVITIES);
+        for language in LANGUAGES.iter().filter(|code| **code != "auto") {
+            assert!(
+                std::path::Path::new(&format!("{folder}/lang/{language}.txt")).is_file(),
+                "{language}"
+            );
+        }
+        let files = std::fs::read_dir(format!("{folder}/lang")).unwrap().count();
+        assert_eq!(LANGUAGES.len(), files + 1 - 2, "and none is missing");
+    }
+
+    #[test]
+    fn the_first_run_window_is_skipped_and_the_rest_kept() {
+        let scratch = Scratch::new("welcome", Some("[general]\nname = \"Ada\"\n"));
+        skip_welcome(&scratch.file()).unwrap();
+        assert_eq!(
+            scratch.text(),
+            "[general]\nname = \"Ada\"\nwelcomed = true\n"
+        );
+        let missing = Scratch::new("welcome-new", None);
+        skip_welcome(&missing.file()).unwrap();
+        assert_eq!(missing.text(), "[general]\nwelcomed = true\n");
+    }
+
+    #[test]
+    fn compares_values_as_the_program_writes_them() {
+        assert!(same(Some(&json!(24.0)), &json!(24)));
+        assert!(!same(Some(&json!(26.0)), &json!(24)));
+        assert!(same(Some(&json!(["cpu"])), &json!(["cpu"])));
+        assert!(!same(None, &json!(true)));
+        assert!(same(Some(&json!(0.62)), &json!(0.6200000047683716)));
+        assert!(!same(Some(&json!(0.62)), &json!(0.7)));
+    }
+
+    #[test]
+    fn a_damaged_file_is_left_alone() {
+        let scratch = Scratch::new("damaged", Some("[look\ntheme = 1"));
+        assert!(read(&scratch.file()).is_err());
+        assert!(write(&scratch.file(), &patch(json!({"theme": "dark"}))).is_err());
+        assert_eq!(scratch.text(), "[look\ntheme = 1");
+    }
+
+    #[test]
+    fn an_icon_size_is_written_as_the_number_type_smooth_reads() {
+        let scratch = Scratch::new("icons", None);
+        write(&scratch.file(), &patch(json!({"iconSize": 24}))).unwrap();
+        assert!(
+            scratch.text().contains("icon_size = 24.0"),
+            "{}",
+            scratch.text()
+        );
+    }
+}

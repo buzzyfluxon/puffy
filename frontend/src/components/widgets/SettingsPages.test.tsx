@@ -1,0 +1,136 @@
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { invoke } from '../../lib/bridge';
+import { WIDGET_DEFAULTS } from '../../lib/widgetDefaults';
+import { useControlLevel } from '../../stores/controlLevel';
+import { useUiStore } from '../../stores/uiStore';
+import { useWidgetsStore } from '../../stores/widgetsStore';
+import type { WidgetOptions, WidgetStatus } from '../../types/widgets';
+import { SETTING_PAGES } from './settings';
+import * as pages from './SettingsPages';
+
+vi.mock('../../lib/bridge', () => ({ invoke: vi.fn(), insideTauri: false, bridgeAvailable: true }));
+const call = vi.mocked(invoke);
+
+const base: WidgetStatus = {
+  support: 'full', windowsBuild: 26100, hasBattery: false, available: true, smoothVersion: '0.6.0',
+  running: false, trial: false, transparency: true, taskbarHidden: false, startWithWindows: false, trayIcons: 0, screens: [], optionsError: null, options: WIDGET_DEFAULTS,
+};
+const PAGES = {
+  widgetBar: pages.WidgetBarPage, widgetLook: pages.WidgetLookPage, widgetWindows: pages.WidgetWindowsPage, widgetPanels: pages.WidgetPanelsPage,
+  widgetDesktop: pages.WidgetDesktopPage, widgetNotch: pages.WidgetNotchPage, widgetAlerts: pages.WidgetAlertsPage, widgetKeys: pages.WidgetKeysPage, widgetAccounts: pages.WidgetAccountsPage,
+};
+
+function open(view: keyof typeof PAGES, options: Partial<WidgetOptions> = {}, change: Partial<WidgetStatus> = {}) {
+  const status = { ...base, ...change, options: { ...WIDGET_DEFAULTS, ...options } };
+  call.mockImplementation(async (command) => {
+    if (command === 'window_wallpaper') return { image: null, color: null };
+    if (command === 'widgets_render') throw new Error('not in this test');
+    if (command === 'widgets_cards') throw new Error('not in this test');
+    if (command === 'widgets_programs') return [{ file: 'discord.exe', name: 'Discord', running: true }];
+    if (command === 'widgets_windows_apps') return [{ file: 'mspaint.exe', name: 'Paint', running: false }];
+    return status;
+  });
+  useWidgetsStore.setState({ status, pending: {}, busy: null, error: null, steps: [] });
+  const Page = PAGES[view];
+  render(<Page />);
+}
+const pending = () => useWidgetsStore.getState().pending;
+
+describe('the pages of Advanced control', () => {
+  beforeEach(() => {
+    window.matchMedia ??= vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    localStorage.clear();
+    useControlLevel.setState({ level: 'minimal' });
+  });
+
+  it('show every option there is, and belong to Advanced control', () => {
+    for (const { view, groups } of SETTING_PAGES) {
+      open(view as keyof typeof PAGES, { hiddenApps: ['x.exe'], muted: ['y.exe'] });
+      for (const group of groups) {
+        expect(screen.getByRole('heading', { name: group.title })).toBeInTheDocument();
+        for (const { title, control } of group.settings) if (control.kind !== 'own' || control.id !== 'islands') expect(screen.getAllByText(title).length, title).toBeGreaterThan(0);
+      }
+      expect(useControlLevel.getState().level).toBe('advanced');
+      cleanup();
+    }
+  });
+
+  it('say why an option has no effect, and fix it with one click', () => {
+    open('widgetBar', { hide: 'always' });
+    expect(screen.getByRole('switch', { name: 'Keep space for the bar', hidden: true })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Never hide it' }));
+    expect(pending()).toEqual({ hide: 'never' });
+    expect(screen.getByRole('switch', { name: 'Keep space for the bar' })).toBeEnabled();
+    cleanup();
+    open('widgetLook', { shadow: false });
+    expect(screen.getByText('The shadow is off.')).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Strength of the shadow', hidden: true })).toBeDisabled();
+  });
+
+  it('let the window switcher be chosen by its picture', () => {
+    open('widgetDesktop');
+    const reflections = () => screen.getByRole('switch', { name: 'Reflections on the floor', hidden: true });
+    expect(screen.getByRole('radio', { name: 'Grid' })).toBeChecked();
+    expect(reflections()).toBeDisabled();
+    fireEvent.click(screen.getByRole('radio', { name: 'Cover flow' }));
+    expect(pending()).toEqual({ switcherStyle: 'cover' });
+    expect(reflections()).toBeEnabled();
+    cleanup();
+    open('widgetDesktop', { altTab: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Use this one' }));
+    expect(pending()).toEqual({ altTab: true });
+  });
+
+  it('choose what the motion island shows, and try it only while the widgets run', () => {
+    open('widgetNotch');
+    const music = () => screen.getByRole('switch', { name: 'Show in the motion island: Music', hidden: true });
+    expect(music()).toBeChecked();
+    expect(music().closest('[inert]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Show a call' })).toBeDisabled();
+    cleanup();
+    open('widgetNotch', { notchOn: true, notchShow: ['volume', 'calls'] }, { running: true });
+    fireEvent.click(music());
+    expect(pending()).toEqual({ notchShow: ['calls', 'music', 'volume'] });
+    fireEvent.click(screen.getByRole('button', { name: 'Show a call' }));
+    expect(call).toHaveBeenCalledWith('widgets_try_island', { what: 'call' });
+  });
+
+  it('take one option or the page back to default', async () => {
+    open('widgetLook', { size: 'large', motion: 'calm' });
+    fireEvent.click(screen.getByRole('button', { name: 'Back to default: Size of everything' }));
+    expect(pending()).toEqual({ size: 'normal' });
+    useUiStore.setState({ view: 'widgetLook' });
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reset this page' }));
+    expect(pending()).toEqual({ size: 'normal', motion: 'springy' });
+    expect(screen.getByRole('button', { name: 'Reset to default' })).toBeDisabled();
+  });
+
+  it('keep the switches for glass as they are when Windows allows none, and say so', async () => {
+    open('widgetWindows', { glassApps: ['explorer'] }, { transparency: false });
+    const explorer = screen.getByRole('switch', { name: 'Glass for File Explorer', hidden: true });
+    expect(explorer).toBeChecked();
+    expect(explorer).toBeDisabled();
+    expect(screen.getAllByText(/Transparency effects are off in Windows/)).toHaveLength(1);
+  });
+
+  it('say when the list of apps could not be read', async () => {
+    open('widgetWindows');
+    expect(await screen.findByRole('switch', { name: 'Glass for Discord' })).toBeChecked();
+    cleanup();
+    call.mockRejectedValue(new Error('no'));
+    const { WidgetWindowsPage } = pages;
+    render(<WidgetWindowsPage />);
+    expect((await screen.findAllByText('The list of apps could not be read.')).length).toBeGreaterThan(0);
+  });
+
+  it('move only what can move on the bar', () => {
+    open('widgetBar');
+    const bar = screen.getByRole('list', { name: 'On the bar' });
+    expect(within(bar).getByRole('button', { name: 'Move Steam right' })).toBeDisabled();
+    expect(within(bar).getByRole('button', { name: 'Move Disks left' })).toBeDisabled();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Move Disks right' }));
+    expect(pending().islands?.slice(0, 2)).toEqual(['memory', 'disk']);
+  });
+});
