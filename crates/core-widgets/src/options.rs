@@ -796,7 +796,7 @@ fn load(path: &Path) -> Result<DocumentMut, WidgetError> {
     };
     text.trim_start_matches('\u{feff}').parse().map_err(|_| {
         WidgetError::Settings(
-            "the settings file of Smooth can't be read, so it was left alone".to_owned(),
+            "the settings file of Puffy can't be read, so it was left alone".to_owned(),
         )
     })
 }

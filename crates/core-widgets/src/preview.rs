@@ -75,7 +75,7 @@ fn run(exe: &Path, args: &[&str]) -> Result<(), WidgetError> {
         .wait(TIME_MS)
     {
         Some(0) => Ok(()),
-        Some(code) => Err(failed(format!("Smooth ended with {code}"))),
+        Some(code) => Err(failed(format!("Puffy ended with {code}"))),
         None => Err(failed("it took too long")),
     }
 }
