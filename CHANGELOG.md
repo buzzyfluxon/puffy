@@ -6,7 +6,7 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.6.1] - 2026-12-30
+## [1.6.2] - 2026-12-30
 
 ### Fixed
 
