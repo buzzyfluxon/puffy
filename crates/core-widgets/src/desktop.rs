@@ -12,7 +12,7 @@ use serde_json::{Map, Value as Json};
 use crate::preview::{self, Rendering};
 use crate::{Support, WidgetError, options, support};
 
-const STARTUP_NAME: &str = "Smooth";
+const STARTUP_NAME: &str = "Puffy";
 const SIGN_IN: &str = "--signin";
 const OFF_NOTE: &str = "turned-off.txt";
 const SET_UP_NOTE: &str = "starts-with-windows.txt";
