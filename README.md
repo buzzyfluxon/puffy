@@ -24,4 +24,5 @@ Apache-2.0, based on Windows All-in-One Utility by Tahsan Ahmed Rafat and contri
 - [winget-pkgs](https://github.com/microsoft/winget-pkgs) by Microsoft and contributors (MIT)
 - [NvAPIWrapper](https://github.com/falahati/NvAPIWrapper) by falahati (LGPL-3.0)
 - [AMD Display Library](https://github.com/GPUOpen-LibrariesAndSDKs/display-library) by AMD (GPUOpen)
+- [Inter](https://github.com/rsms/inter) by Rasmus Andersson (SIL OFL 1.1)
 - Original idea by [phenomenal911](https://github.com/phenomenal911)
