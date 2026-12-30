@@ -6,6 +6,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-30
+
+### Fixed
+
+- **Updates and repository links** now point to `buzzyfluxon/puffy` across the
+  in-app updater, release links, widgets source link, installer metadata, and
+  portable README.
+
 ## [1.6.0] - 2026-12-29
 
 ### Added
