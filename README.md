@@ -10,6 +10,16 @@ A cute little helper that cleans, monitors and updates your Windows PC.
 - Disk, performance and process tools
 - A glass taskbar with a Puffy face that reacts to CPU and memory
 
+## Screenshots
+
+![Puffy Glass Taskbar & Motion Island](assets/screenshots/desktop-bar.jpg)
+
+| Widgets | Cleaner |
+| :---: | :---: |
+| ![Widgets](assets/screenshots/widgets-dark.png) | ![Cleaner](assets/screenshots/cleaner-dark.png) |
+
+![Settings](assets/screenshots/settings-dark.png)
+
 ## Build
 
 Needs Windows, Rust 1.92+ and Node.js. See [docs](docs) for details.
