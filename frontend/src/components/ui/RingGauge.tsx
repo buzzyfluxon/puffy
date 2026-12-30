@@ -60,7 +60,7 @@ export function RingGauge({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${arc} ${circumference}`}
-          style={{ strokeDashoffset: shown ? arc * (1 - clamped / 100) : arc, filter: `drop-shadow(0 0 6px ${color})` }}
+          style={{ strokeDashoffset: shown ? arc * (1 - clamped / 100) : arc, filter: `drop-shadow(0 0 5px color-mix(in srgb, ${color} 55%, transparent))` }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">

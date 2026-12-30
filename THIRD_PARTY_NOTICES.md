@@ -112,3 +112,11 @@ SOFTWARE.
   it and is not linked with it. The method that picks an accent colour from the
   wallpaper in `frontend/src/components/widgets/useWallpaper.ts` is adapted from
   the `shapes` crate, used under the Apache License 2.0.
+
+## Inter
+
+- Source: https://github.com/rsms/inter (variable font files from `@fontsource-variable/inter`)
+- Copyright (c) 2016 The Inter Project Authors (Rasmus Andersson)
+- License: SIL Open Font License 1.1
+- Usage in this project: bundled locally in `frontend/public/fonts/` for
+  offline macOS-style UI typography under Tauri's `font-src 'self'` CSP.

@@ -14,7 +14,10 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 13.5px;
+  letter-spacing: -0.011em;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow: hidden;
   user-select: none;

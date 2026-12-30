@@ -43,6 +43,13 @@ export const CREDITS: Credit[] = [
     license: 'MIT',
   },
   {
+    project: 'Inter',
+    by: 'Rasmus Andersson',
+    url: 'https://github.com/rsms/inter',
+    note: 'Bundled Inter Variable font for crisp macOS-style typography offline.',
+    license: 'OFL-1.1',
+  },
+  {
     project: 'Original idea',
     by: 'phenomenal911',
     url: 'https://github.com/phenomenal911',

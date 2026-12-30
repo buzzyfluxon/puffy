@@ -1,4 +1,4 @@
-import { ArrowRight, Gauge, HardDrive, MemoryStick, RefreshCw, Rocket, Sparkles, Trash2, Zap } from 'lucide-react';
+import { ArrowRight, Cpu, Gauge, HardDrive, MemoryStick, RefreshCw, Rocket, Sparkles, Trash2, Zap } from 'lucide-react';
 import { useEffect } from 'react';
 import type { ComponentType } from 'react';
 import { invoke } from '../../lib/bridge';
@@ -13,7 +13,7 @@ import { notify } from '../../stores/notificationStore';
 import { saveSettings, useSettingsStore } from '../../stores/settingsStore';
 import { useUiStore } from '../../stores/uiStore';
 import { CLEAN_TARGETS } from '../../types/maintenance';
-import { metricValue } from '../../types/metrics';
+import { metricReason, metricValue } from '../../types/metrics';
 import type { ViewId } from '../../types/models';
 import { AnimatedNumber } from '../ui/AnimatedNumber';
 import { BentoGrid } from '../ui/Bento';
@@ -64,6 +64,35 @@ function shortPlanName(name: string): string {
 }
 
 
+function formatCpuName(raw: string): { title: string; subtitle?: string } {
+  const cleaned = raw.replace(/\((?:R|TM)\)/gi, '').replace(/\s+/g, ' ').trim();
+  const withMatch = cleaned.match(/^(.+?)\s+with\s+(.+)$/i);
+  if (withMatch?.[1] && withMatch[2]) {
+    return { title: withMatch[1].trim(), subtitle: withMatch[2].trim() };
+  }
+  const stripped = cleaned.replace(/\s+\d+-Core Processor$/i, '').replace(/\s+Processor$/i, '').trim();
+  return { title: stripped || cleaned };
+}
+
+function cleanStartupName(name: string): string {
+  return name.replace(/\s*-\s*Shortcut(?=\.(?:lnk|url)$)/i, '').replace(/\.(?:lnk|url)$/i, '').trim() || name;
+}
+
+function isSystemNoiseStartup(entry: { name: string }): boolean {
+  return entry.name.trim().toLowerCase() === 'desktop.ini';
+}
+
+function issueActionLabel(id: string): string {
+  if (id === 'ram') return 'Inspect memory';
+  if (id === 'cpu') return 'Inspect CPU';
+  if (id === 'junk') return 'Clean junk';
+  if (id === 'startup') return 'Review startup';
+  if (id === 'update') return 'View update';
+  if (id.startsWith('space-')) return 'Check storage';
+  if (id.startsWith('smart-')) return 'Check drive health';
+  return 'Review issue';
+}
+
 function HealthHero() {
   const health = useHealth();
   const loaded = useInsights((s) => s.loadedAtMs !== null);
@@ -74,7 +103,8 @@ function HealthHero() {
 
   return (
     <GlassCard span={6} rows={3} liquid className="overflow-hidden" aria-label="PC health">
-      <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full opacity-60 blur-3xl" style={{ background: 'rgb(var(--accent-rgb) / 0.35)' }} aria-hidden />
+      <div className="pointer-events-none absolute -right-14 -top-20 h-64 w-64 rounded-full opacity-55 blur-3xl" style={{ background: 'rgb(var(--accent-rgb) / 0.32)' }} aria-hidden />
+      <div className="pointer-events-none absolute -bottom-24 left-12 h-52 w-52 rounded-full opacity-35 blur-3xl" style={{ background: 'rgb(94 92 230 / 0.35)' }} aria-hidden />
       <div className="relative flex h-full flex-col">
         <p className="label-caps">{greeting()}</p>
         <div className="mt-3 flex items-center gap-5">
@@ -122,7 +152,7 @@ function HealthHero() {
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
           {top ? (
             <Button variant="primary" icon={Sparkles} onClick={() => navigate(top.view)}>
-              Fix: {top.label}
+              {issueActionLabel(top.id)}
             </Button>
           ) : (
             <Button variant="primary" icon={Gauge} onClick={() => navigate('performance')}>
@@ -143,8 +173,16 @@ function CpuTile() {
   const latest = useMetricsStore((s) => s.latest);
   const history = useMetricsStore((s) => s.cpuHistory);
   const interval = useMetricsInterval();
+  const cpuInfo = latest ? formatCpuName(latest.cpu.name) : { title: 'CPU' };
   return (
-    <GlassCard span={3} rows={3} eyebrow="Processor" title={latest?.cpu.name ?? 'CPU'} actions={<OpenLink view="performance" label="Open performance" />}>
+    <GlassCard
+      span={3}
+      rows={3}
+      eyebrow="Processor"
+      title={cpuInfo.title}
+      {...(cpuInfo.subtitle ? { subtitle: cpuInfo.subtitle } : {})}
+      actions={<OpenLink view="performance" label="Open performance" />}
+    >
       {latest ? (
         <>
           <div className="flex items-center justify-between">
@@ -171,27 +209,50 @@ function GpuTile() {
   const latest = useMetricsStore((s) => s.latest);
   const usage = latest ? metricValue(latest.gpu.usagePercent) : undefined;
   const temp = latest ? metricValue(latest.gpu.temperatureC) : undefined;
+  const vramTotal = latest ? metricValue(latest.gpu.memoryTotalMb) : undefined;
+  const noSensors = latest !== null && usage === undefined && temp === undefined;
+  const reason = latest ? metricReason(latest.gpu.usagePercent) ?? metricReason(latest.gpu.temperatureC) : undefined;
   return (
     <GlassCard span={3} rows={3} eyebrow="Graphics" title={latest?.gpu.name ?? 'GPU'} actions={<OpenLink view="performance" label="Open performance" />}>
       {latest ? (
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between">
-            <RingGauge value={temp ?? null} label="GPU temperature" tone={temp === undefined ? 'accent' : temp > 85 ? 'bad' : temp > 75 ? 'warn' : 'accent'}>
-              <div className="flex flex-col items-center">
-                <span className="tabular font-display text-[19px] font-semibold text-text">{temp === undefined ? '–' : `${Math.round(temp)}°`}</span>
-                <span className="text-[10px] text-faint">Temp</span>
+        noSensors ? (
+          <div className="flex h-full flex-col justify-between">
+            <div className="flex items-start gap-3 rounded-2xl p-3" style={{ background: 'var(--surface-sunken)', border: '1px solid var(--border)' }}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted" style={{ background: 'var(--hover)' }}>
+                <Cpu size={17} aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-semibold text-text">Telemetry unavailable</p>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                  {reason ?? 'This adapter does not report live usage or temperature to Windows.'}
+                </p>
               </div>
-            </RingGauge>
-            <StatusDot tone={usage === undefined ? 'warn' : 'good'}>{usage === undefined ? 'No sensor' : 'Optimal'}</StatusDot>
-          </div>
-          <div className="mt-auto pt-3">
-            <div className="mb-1.5 flex justify-between text-[11.5px] text-muted">
-              <span>Utilization</span>
-              <span className="tabular font-semibold text-text">{usage === undefined ? '–' : `${Math.round(usage)}%`}</span>
             </div>
-            <ProgressBar value={usage ?? 0} label="GPU utilization" />
+            <div className="mt-3 flex items-center justify-between text-[11.5px] text-muted">
+              <span>{vramTotal !== undefined ? `Memory: ${formatMb(vramTotal)}` : 'Live sensors'}</span>
+              <StatusDot tone="neutral">Not reported</StatusDot>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex h-full flex-col">
+            <div className="flex items-center justify-between">
+              <RingGauge value={temp ?? null} label="GPU temperature" tone={temp === undefined ? 'accent' : temp > 85 ? 'bad' : temp > 75 ? 'warn' : 'accent'}>
+                <div className="flex flex-col items-center">
+                  <span className="tabular font-display text-[19px] font-semibold text-text">{temp === undefined ? '–' : `${Math.round(temp)}°`}</span>
+                  <span className="text-[10px] text-faint">Temp</span>
+                </div>
+              </RingGauge>
+              <StatusDot tone={usage === undefined ? 'warn' : 'good'}>{usage === undefined ? 'No usage' : 'Optimal'}</StatusDot>
+            </div>
+            <div className="mt-auto pt-3">
+              <div className="mb-1.5 flex justify-between text-[11.5px] text-muted">
+                <span>Utilization</span>
+                <span className="tabular font-semibold text-text">{usage === undefined ? '–' : `${Math.round(usage)}%`}</span>
+              </div>
+              <ProgressBar value={usage ?? 0} label="GPU utilization" />
+            </div>
+          </div>
+        )
       ) : (
         <p className="text-[13px] text-muted">Waiting for the first sample…</p>
       )}
@@ -311,24 +372,25 @@ function QuickCleanTile() {
 function StartupTile() {
   const startup = useInsights((s) => s.startup);
   const navigate = useUiStore((s) => s.navigate);
-  const enabled = startup?.filter((entry) => entry.enabled) ?? [];
+  const visible = startup?.filter((entry) => !isSystemNoiseStartup(entry)) ?? null;
+  const enabled = visible?.filter((entry) => entry.enabled) ?? [];
   return (
     <GlassCard
       span={4}
       rows={3}
       eyebrow="Startup impact"
-      title={startup === null ? 'Reading startup…' : `${enabled.length} of ${startup.length} launch at sign-in`}
+      title={visible === null ? 'Reading startup…' : `${enabled.length} of ${visible.length} launch at sign-in`}
       actions={<TileIcon icon={Rocket} />}
     >
       <ul className="flex flex-col gap-1.5">
         {enabled.slice(0, 4).map((entry) => (
           <li key={entry.id} className="flex items-center gap-2 text-[12.5px]">
-            <StatusDot tone="good" />
-            <span className="truncate text-text">{entry.name}</span>
+            <StatusDot tone="neutral" />
+            <span className="truncate text-text">{cleanStartupName(entry.name)}</span>
           </li>
         ))}
-        {startup !== null && enabled.length === 0 && <li className="text-[12.5px] text-muted">Nothing launches with Windows. Fast boots ahead.</li>}
-        {startup === null && <Skeleton className="h-16 w-full" />}
+        {visible !== null && enabled.length === 0 && <li className="text-[12.5px] text-muted">Nothing launches with Windows. Fast boots ahead.</li>}
+        {visible === null && <Skeleton className="h-16 w-full" />}
       </ul>
       <div className="mt-auto pt-4">
         <Button size="sm" variant="secondary" trailingIcon={ArrowRight} onClick={() => navigate('startup')}>

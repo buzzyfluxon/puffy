@@ -68,10 +68,10 @@ export function TitleBar({ onOpenSearch, resolvedMode }: { onOpenSearch: () => v
   const nextMode = resolvedMode === 'dark' ? 'light' : 'dark';
 
   return (
-    <header data-tauri-drag-region className="relative z-30 flex h-11 shrink-0 items-center gap-3 pl-4">
+    <header data-tauri-drag-region className="relative z-30 flex h-12 shrink-0 items-center gap-3 pl-4">
       <div data-tauri-drag-region className="flex min-w-0 items-center gap-2.5">
         <BrandMark size={20} />
-        <span data-tauri-drag-region className="truncate text-[12.5px] font-semibold tracking-tight text-text">
+        <span data-tauri-drag-region className="truncate font-display text-[13px] font-semibold tracking-tight text-text">
           Puffy
         </span>
         <div className="ml-2 flex items-center">
@@ -90,7 +90,7 @@ export function TitleBar({ onOpenSearch, resolvedMode }: { onOpenSearch: () => v
           onClick={onOpenSearch}
           aria-label="Search everything"
           aria-keyshortcuts="Control+K"
-          className="glass-pill flex h-7 w-full max-w-[380px] items-center gap-2 px-3 text-[12px] text-faint transition-colors hover:text-muted"
+          className="glass-pill flex h-8 w-full max-w-[400px] items-center gap-2 px-3.5 text-[12.5px] text-faint transition-colors hover:border-[var(--border-strong)] hover:text-muted"
         >
           <Search size={13} aria-hidden />
           <span className="flex-1 text-left">Search pages, drivers, widgets and settings…</span>

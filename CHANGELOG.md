@@ -6,6 +6,24 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-30
+
+### Changed
+
+- **Redesigned UI palette and typography:** refreshed dark and light glass
+  surfaces with a cooler macOS-inspired graphite and **Sapphire** accent palette
+  (replacing Neon mint as the default `midnight` theme), rounded floating
+  sidebar active pill, dual-tone aurora hero glow, airier toolbar, and locally
+  bundled **Inter Variable** font with SF Pro fallbacks.
+- **Dashboard polish:** replaced empty GPU sensor rings with a clean
+  telemetry-unavailable card, split CPU marketing suffixes into a subtitle so
+  names don't truncate mid-word, replaced repeated `Fix:` button labels with
+  concise actions, cleaned up startup item names (hiding `desktop.ini`,
+  stripping `.lnk`, neutral dots), and hid the duplicate sidebar PC health
+  ring while on the Dashboard.
+- **Release workflow** caches Cargo dependencies for both the app and the
+  widgets workspace (`Swatinem/rust-cache`) to speed up release builds.
+
 ## [1.6.2] - 2026-12-30
 
 ### Fixed

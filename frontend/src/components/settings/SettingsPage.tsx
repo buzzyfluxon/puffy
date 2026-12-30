@@ -14,7 +14,7 @@ import { SegmentedControl } from '../ui/SegmentedControl';
 import { Credits } from './Credits';
 
 const THEMES: { id: ThemeName; label: string }[] = [
-  { id: 'midnight', label: 'Neon mint' },
+  { id: 'midnight', label: 'Sapphire' },
   { id: 'blue', label: 'Blue' },
   { id: 'violet', label: 'Violet' },
   { id: 'cyan', label: 'Cyan' },

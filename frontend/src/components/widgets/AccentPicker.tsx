@@ -5,7 +5,7 @@ import { useWidgetsStore } from '../../stores/widgetsStore';
 import { onRadioKeys } from '../ui/radioKeys';
 import { useWallpaper } from './useWallpaper';
 
-const SWATCHES = { midnight: 'Green', cyan: 'Cyan', blue: 'Blue', violet: 'Violet', ember: 'Red', amber: 'Amber', lime: 'Lime' };
+const SWATCHES = { midnight: 'Sapphire', cyan: 'Cyan', blue: 'Blue', violet: 'Violet', ember: 'Red', amber: 'Amber', lime: 'Lime' };
 
 const FIRST_COLOUR = '#3b8bff';
 

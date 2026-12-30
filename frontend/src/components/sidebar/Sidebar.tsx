@@ -67,7 +67,7 @@ function TreeChild({ route, last, active, badge, onSelect }: { route: RouteDef; 
         onClick={onSelect}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'relative -mr-2.5 flex h-9 w-[calc(100%+10px)] items-center gap-2 rounded-l-[11px] pl-3 pr-4 text-left text-[13px] outline-none transition-colors',
+          'relative flex h-9 w-full items-center gap-2 rounded-[10px] px-3 text-left text-[13px] outline-none transition-colors',
           active ? 'font-semibold text-text' : 'font-medium text-muted hover:text-text',
         )}
       >
@@ -75,8 +75,12 @@ function TreeChild({ route, last, active, badge, onSelect }: { route: RouteDef; 
           <motion.span
             layoutId="nav-active-pill"
             transition={springSnappy}
-            className="absolute inset-0 rounded-l-[11px]"
-            style={{ background: 'var(--surface-2)', borderTop: '1px solid var(--glass-border)', borderBottom: '1px solid var(--glass-border)', borderLeft: '1px solid var(--glass-border)' }}
+            className="absolute inset-0 rounded-[10px]"
+            style={{
+              background: 'rgb(var(--accent-rgb) / 0.14)',
+              border: '1px solid rgb(var(--accent-rgb) / 0.28)',
+              boxShadow: 'inset 0 1px 0 rgb(255 255 255 / 0.1)',
+            }}
             aria-hidden
           />
         )}
@@ -347,9 +351,11 @@ export function Sidebar() {
 
         <div className="mt-2 flex flex-col gap-1.5 border-t border-border pt-2.5">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={mode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-              {mode === 'drivers' ? <DriverCard expanded={expanded} /> : mode === 'widgets' ? <WidgetsCard expanded={expanded} /> : <HealthCard expanded={expanded} />}
-            </motion.div>
+            {!(mode === 'utility' && view === 'dashboard') && (
+              <motion.div key={mode} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.16 }} className="overflow-hidden">
+                {mode === 'drivers' ? <DriverCard expanded={expanded} /> : mode === 'widgets' ? <WidgetsCard expanded={expanded} /> : <HealthCard expanded={expanded} />}
+              </motion.div>
+            )}
           </AnimatePresence>
           <NavItem route={routeFor('settings')} expanded={expanded} active={view === 'settings'} badge={undefined} onSelect={() => select('settings')} />
           <button
