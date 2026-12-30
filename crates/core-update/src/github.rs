@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -10,12 +9,11 @@ use crate::{
     verify_release,
 };
 
-pub const REPO: &str = "rafatahmed210907/desktopsoftware-claude";
+pub const REPO: &str = "buzzyfluxon/puffy";
 
-const API_URL: &str =
-    "https://api.github.com/repos/rafatahmed210907/desktopsoftware-claude/releases?per_page=10";
+const API_URL: &str = "https://api.github.com/repos/buzzyfluxon/puffy/releases?per_page=10";
 
-const WEB_URL: &str = "https://github.com/rafatahmed210907/desktopsoftware-claude";
+const WEB_URL: &str = "https://github.com/buzzyfluxon/puffy";
 
 pub struct GithubSource {
     client: reqwest::blocking::Client,

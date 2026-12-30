@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 pub use core_model::UpdateChannel;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

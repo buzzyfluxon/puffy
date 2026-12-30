@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 pub const TAB: u8 = 0x09;
 pub const LEFT_WIN: u8 = 0x5B;
 pub const RIGHT_WIN: u8 = 0x5C;

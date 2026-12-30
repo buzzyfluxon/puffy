@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -88,7 +87,6 @@ pub fn process_set_priority(
     );
     result
 }
-
 
 fn backups_path(app: &AppHandle) -> PathBuf {
     crate::data_dir(app).join("service-backups.json")

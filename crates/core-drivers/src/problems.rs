@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 pub const NO_DRIVER: u32 = 28;
 pub const NOT_CONNECTED: u32 = 45;
 pub const DISABLED: u32 = 22;

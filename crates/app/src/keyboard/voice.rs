@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use serde::Serialize;
 
 pub fn state_of(number: usize) -> Option<u8> {
@@ -236,15 +235,13 @@ mod tests {
     fn the_view_comes_and_goes() {
         use windows::Win32::UI::WindowsAndMessaging::{FindWindowExW, HWND_MESSAGE};
         use windows::core::{PCWSTR, w};
-        let find = || {
-            unsafe {
-                FindWindowExW(
-                    Some(HWND_MESSAGE),
-                    None,
-                    w!("UtilityVoiceView"),
-                    PCWSTR::null(),
-                )
-            }
+        let find = || unsafe {
+            FindWindowExW(
+                Some(HWND_MESSAGE),
+                None,
+                w!("UtilityVoiceView"),
+                PCWSTR::null(),
+            )
         };
         let listener = Listener::start(|_| {}).expect("listening");
         assert!(find().is_ok());

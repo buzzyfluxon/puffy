@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
@@ -259,7 +258,6 @@ mod registry {
         }
     }
 
-
     fn ask(action: u32) -> Option<bool> {
         let mut on = 0i32;
         let ok = unsafe { SystemParametersInfoW(action, 0, (&raw mut on).cast(), 0) };
@@ -333,7 +331,6 @@ mod registry {
             Setting::Tooltips => effects(&[SPI_SETTOOLTIPANIMATION, SPI_SETTOOLTIPFADE]),
         }
     }
-
 
     fn raw(effect: &EffectDef) -> Option<u32> {
         match effect.source {

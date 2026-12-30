@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 #[cfg(all(windows, feature = "nvidia"))]
 mod nvml {
     use core_model::{GpuSnapshot, Metric};

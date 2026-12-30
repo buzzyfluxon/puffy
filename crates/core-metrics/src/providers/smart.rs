@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use core_model::{DiskHealth, DiskInfo, DiskSmart};
 
 use super::smart_native::{self, NativeSmart};

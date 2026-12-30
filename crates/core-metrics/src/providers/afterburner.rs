@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Readings {
     pub cpu_temperature_c: Option<f32>,

@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use serde::{Deserialize, Serialize};
 
 use crate::online::{between, client, get, is_newer, text, unescape};
@@ -50,7 +49,6 @@ fn has(device: &DeviceDriver, vendor: &str) -> bool {
 fn is_display(device: &DeviceDriver) -> bool {
     device.category == DriverCategory::Display && !device.is_virtual
 }
-
 
 const NVIDIA_PRODUCTS: &str = "https://www.nvidia.com/Download/API/lookupValueSearch.aspx?TypeID=3";
 const NVIDIA_LOOKUP: &str =
@@ -152,7 +150,6 @@ fn nvidia(device: &DeviceDriver, windows_11: bool) -> Result<Vec<MakerUpdate>, S
     Ok(nvidia_answer(&answer, device).into_iter().collect())
 }
 
-
 const AMD_PAGE: &str = "https://www.amd.com/en/support/download/drivers.html";
 const AMD_CHIPSETS: &str = "https://www.amd.com/en/support/downloads/drivers.html/chipsets/";
 const CHIPSETS: [(&str, &str); 22] = [
@@ -239,7 +236,10 @@ fn older_radeon(name: &str) -> bool {
         .iter()
         .any(|word| name.contains(word))
         || numbered("rx ")
-        || name.trim_end_matches("(tm) graphics").trim_end_matches(" graphics").ends_with("radeon")
+        || name
+            .trim_end_matches("(tm) graphics")
+            .trim_end_matches(" graphics")
+            .ends_with("radeon")
 }
 
 fn amd_graphics(device: &DeviceDriver, installed: &str) -> Result<Vec<MakerUpdate>, String> {
@@ -331,7 +331,6 @@ fn radeon_software() -> Option<String> {
 fn radeon_software() -> Option<String> {
     None
 }
-
 
 const INTEL_DATA: &str = "https://dsadata.intel.com/data/en";
 
@@ -479,7 +478,6 @@ fn intel(devices: &[&DeviceDriver], windows_11: bool) -> Result<Vec<MakerUpdate>
         serde_json::from_slice(json).map_err(|_| "Intel's data has changed.".to_owned())?;
     Ok(intel_updates(&packages, devices, windows_11))
 }
-
 
 pub fn chipset_version(programs: &[crate::programs::Installed]) -> Option<String> {
     programs

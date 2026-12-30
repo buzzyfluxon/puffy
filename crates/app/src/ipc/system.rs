@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::sync::{Arc, Mutex};
 
 use core_model::{AuditOutcome, Privilege};
@@ -19,7 +18,6 @@ impl PowerPlanState {
         Self { pinned }
     }
 }
-
 
 #[tauri::command]
 pub fn visual_effects_get(app: AppHandle) -> visual_effects::VisualEffectsState {
@@ -117,7 +115,6 @@ pub async fn visual_effect_set(
     let work = move || visual_effects::set_effect(&id, enabled);
     change_effects(app, detail, work).await
 }
-
 
 #[tauri::command]
 pub async fn power_plans_list() -> Vec<power_plans::PowerPlan> {
@@ -236,7 +233,6 @@ pub async fn power_plan_restore(app: AppHandle, guid: String) -> Result<(), Stri
     .await
     .map_err(|error| error.to_string())?
 }
-
 
 #[tauri::command]
 pub fn app_is_elevated() -> bool {

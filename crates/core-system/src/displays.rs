@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Display {
     pub key: String,

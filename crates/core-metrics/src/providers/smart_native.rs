@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use core_model::DiskHealth;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -18,7 +17,6 @@ pub struct NativeSmart {
     pub data_written_bytes: Option<u64>,
     pub health: Option<DiskHealth>,
 }
-
 
 pub fn parse_nvme_health_log(log: &[u8]) -> Option<NativeSmart> {
     if log.len() < 192 {
@@ -82,7 +80,6 @@ fn nvme_warning_text(bits: u8, spare: u8, threshold: u8) -> String {
     }
 }
 
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct AtaAttribute {
     pub id: u8,
@@ -126,13 +123,7 @@ pub fn parse_ata_attributes(values: &[u8], thresholds: Option<&[u8]>) -> Vec<Ata
     out
 }
 
-const LIFE_ATTRIBUTES: [u8; 5] = [
-    0xE7,
-    0xA9,
-    0xE9,
-    0xB1,
-    0xCA,
-];
+const LIFE_ATTRIBUTES: [u8; 5] = [0xE7, 0xA9, 0xE9, 0xB1, 0xCA];
 
 pub fn interpret_ata(attributes: &[AtaAttribute], is_ssd: bool) -> NativeSmart {
     let find = |id: u8| attributes.iter().find(|attribute| attribute.id == id);
@@ -213,7 +204,6 @@ fn caution_text(
         parts.join(", ")
     )
 }
-
 
 #[cfg(windows)]
 pub fn read(index: u32, nvme: bool, is_ssd: bool) -> Result<NativeSmart, String> {

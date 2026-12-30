@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
@@ -48,8 +47,7 @@ impl Default for View {
     }
 }
 
-pub const RELEASES_URL: &str =
-    "https://github.com/rafatahmed210907/desktopsoftware-claude/releases/latest";
+pub const RELEASES_URL: &str = "https://github.com/buzzyfluxon/puffy/releases/latest";
 
 static VIEW: OnceLock<Mutex<View>> = OnceLock::new();
 static WINDOW: AtomicIsize = AtomicIsize::new(0);

@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use core_metrics::providers::{DiskProvider, disk, smart, thermal};
 use core_model::Metric;
 

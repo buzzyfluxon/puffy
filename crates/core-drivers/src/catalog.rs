@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -72,10 +71,7 @@ impl WindowsVersion {
                 if !client && eleven != self.eleven {
                     return None;
                 }
-                let made_for = product
-                    .split([' ', ','])
-                    .find_map(release)
-                    .unwrap_or(1);
+                let made_for = product.split([' ', ',']).find_map(release).unwrap_or(1);
                 (made_for <= self.release || self.release == 0).then_some(made_for)
             })
             .max()

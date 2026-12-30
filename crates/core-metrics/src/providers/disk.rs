@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use core_model::{DiskHealth, DiskInfo, DiskKind, DiskSmart, Metric};
 use sysinfo::Disks;
 

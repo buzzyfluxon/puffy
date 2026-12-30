@@ -187,8 +187,8 @@ Section "Install"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\utility-uninstaller.exe"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "URLInfoAbout" "https://github.com/rafatahmed210907/desktopsoftware-claude"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "HelpLink" "https://github.com/rafatahmed210907/desktopsoftware-claude/issues"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "URLInfoAbout" "https://github.com/buzzyfluxon/puffy"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "HelpLink" "https://github.com/buzzyfluxon/puffy/issues"
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2

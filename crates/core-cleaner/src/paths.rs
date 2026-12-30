@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::path::{Component, Path, PathBuf};
 
 pub fn root_for(env: &dyn Env, target: super::CleanTarget) -> Option<PathBuf> {

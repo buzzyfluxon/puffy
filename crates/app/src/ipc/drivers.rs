@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -86,7 +85,6 @@ fn restatus(report: &mut ScanReport, ignored: &std::collections::HashSet<String>
         };
     }
 }
-
 
 #[tauri::command]
 pub fn drivers_last_scan(state: State<'_, DriverState>) -> Option<ScanReport> {
@@ -190,7 +188,6 @@ pub fn drivers_set_ignored(
     Ok(report)
 }
 
-
 #[tauri::command]
 pub async fn drivers_install(
     app: AppHandle,
@@ -225,9 +222,7 @@ fn install_blocking(
 
     if restore_point {
         job.progress(Some(2.0), "Creating a System Restore point");
-        if let Err(error) =
-            core_system::restore_point::create("Before driver update (Puffy)")
-        {
+        if let Err(error) = core_system::restore_point::create("Before driver update (Puffy)") {
             let error = format!(
                 "Nothing was installed: Windows didn't create the restore point ({error}). Switch it off in the question to go on without one."
             );
@@ -464,7 +459,6 @@ fn install_blocking(
     Ok(outcome)
 }
 
-
 #[tauri::command]
 pub fn drivers_history(state: State<'_, DriverState>) -> Vec<HistoryEntry> {
     state.store.history()
@@ -526,7 +520,6 @@ pub async fn drivers_rollback(app: AppHandle, entry_id: String) -> Result<String
     })
     .await
 }
-
 
 #[tauri::command]
 pub fn drivers_backups(state: State<'_, DriverState>) -> Vec<BackupManifest> {
@@ -643,7 +636,6 @@ pub fn drivers_backups_reveal(state: State<'_, DriverState>) -> Result<(), Strin
     core_files::shell::open(&state.backups).map_err(|error| error.to_string())
 }
 
-
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ComponentsReport {
@@ -728,7 +720,6 @@ pub async fn game_components_install(
     })
     .await
 }
-
 
 fn record_fix(app: &AppHandle, report: &FixReport) {
     let state = app.state::<DriverState>();

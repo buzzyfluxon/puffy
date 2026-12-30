@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -49,7 +48,6 @@ pub struct ProgramsReport {
     pub winget_available: bool,
     pub error: Option<String>,
 }
-
 
 fn packaged(full_name: &str) -> Option<Installed> {
     let mut parts = full_name.split('_');
@@ -129,7 +127,6 @@ pub fn installed() -> Vec<Installed> {
 pub fn installed() -> Vec<Installed> {
     Vec::new()
 }
-
 
 fn plain_name(name: &str) -> String {
     let lower = name.to_lowercase();

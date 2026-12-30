@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -443,7 +442,6 @@ pub fn overlay_get(store: tauri::State<'_, OverlayStore>) -> OverlaySettings {
 pub fn overlay_hotkeys() -> Vec<&'static str> {
     HOTKEYS.to_vec()
 }
-
 
 #[tauri::command]
 pub async fn overlay_set(

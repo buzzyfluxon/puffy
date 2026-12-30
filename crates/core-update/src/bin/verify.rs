@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 fn main() {
     let mut args = std::env::args().skip(1);
     let (Some(key), Some(sums), Some(sig)) = (args.next(), args.next(), args.next()) else {

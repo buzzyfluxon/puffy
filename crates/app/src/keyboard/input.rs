@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::sync::mpsc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -273,9 +272,7 @@ fn is_down(code: u16) -> bool {
         0x53 => Some((0x6E, 0x2E)),
         _ => None,
     };
-    let held = |vk: u32| {
-        vk != 0 && unsafe { GetAsyncKeyState(vk as i32) } < 0
-    };
+    let held = |vk: u32| vk != 0 && unsafe { GetAsyncKeyState(vk as i32) } < 0;
     match (numpad, code) {
         (Some((digit, other)), _) => held(digit) || held(other),
         (None, MOUSE_LEFT) => held(0x01),

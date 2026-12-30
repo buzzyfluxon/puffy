@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 pub const WINDOWS_11_BUILD: u32 = 22_000;
 
 pub const ACRYLIC_MIN_BUILD: u32 = 17_763;

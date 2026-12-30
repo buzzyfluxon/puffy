@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 #![cfg(windows)]
 
@@ -163,11 +162,7 @@ fn uninstall(folder: &Path, silent: bool) -> bool {
                 text.push("Its folder stays, because something is still in it.".to_owned());
             }
             text.extend(report.notes);
-            dialog::tell(
-                &icon,
-                "Puffy is uninstalled",
-                &text.join("\n\n"),
-            );
+            dialog::tell(&icon, "Puffy is uninstalled", &text.join("\n\n"));
             true
         }
     }

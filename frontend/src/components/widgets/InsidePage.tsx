@@ -13,7 +13,7 @@ import { useRendering } from './rendering';
 import { WidgetsFrame } from './WidgetsFrame';
 import { WidgetTile } from './WidgetTile';
 
-const SOURCE = 'https://github.com/rafatahmed210907/desktopsoftware-claude/tree/main/vendor/smooth';
+const SOURCE = 'https://github.com/buzzyfluxon/puffy/tree/main/vendor/smooth';
 
 function Feature({ icon: Icon, name, what, state }: Pick<Tool, 'icon' | 'name' | 'what'> & { state?: { on: boolean; text: string } }) {
   return (

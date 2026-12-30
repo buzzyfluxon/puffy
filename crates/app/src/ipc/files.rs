@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -145,7 +144,6 @@ pub fn reveal_path(path: String) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-
 pub const DUPLICATES_PROGRESS_EVENT: &str = "duplicates://progress";
 
 #[tauri::command]
@@ -270,7 +268,6 @@ fn human_size(bytes: u64) -> String {
         format!("{value:.1} {}", UNITS[unit])
     }
 }
-
 
 #[tauri::command]
 pub fn file_open(path: String) -> Result<(), String> {

@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::path::PathBuf;
 
 use tracing_appender::non_blocking::WorkerGuard;
@@ -39,9 +38,7 @@ pub fn log_directory() -> PathBuf {
             return dir;
         }
     }
-    if let Some(project) =
-        directories::ProjectDirs::from("com", "rafatahmed210907", "Puffy")
-    {
+    if let Some(project) = directories::ProjectDirs::from("com", "rafatahmed210907", "Puffy") {
         let dir = project.data_local_dir().join("logs");
         if std::fs::create_dir_all(&dir).is_ok() {
             return dir;

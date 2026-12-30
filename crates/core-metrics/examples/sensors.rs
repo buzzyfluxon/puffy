@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 fn main() {
     let mut sampler = core_metrics::Sampler::new();
     sampler.set_frame_counting(true);

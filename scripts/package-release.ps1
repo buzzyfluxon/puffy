@@ -60,7 +60,7 @@ sign-in start and deletes its files. Other files in this folder stay.
 
 utility-widgets.exe is a separate program under the GPL-3.0; see
 WIDGETS-LICENSE.txt and WIDGETS-README.txt. Its source is in vendor/smooth of
-https://github.com/rafatahmed210907/desktopsoftware-claude/tree/v$clean
+https://github.com/buzzyfluxon/puffy/tree/v$clean
 "@ | Set-Content (Join-Path $stage 'README.txt') -Encoding utf8
 "App data for portable mode lives here." | Set-Content (Join-Path $stage 'data/README.txt') -Encoding utf8
 Compress-Archive -Path $stage -DestinationPath (Join-Path $dist "$portableName.zip") -Force

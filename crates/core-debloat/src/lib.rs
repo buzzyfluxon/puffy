@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
@@ -22,7 +21,6 @@ pub enum DebloatError {
     #[error("app removal failed: {0}")]
     Appx(String),
 }
-
 
 #[derive(Debug, serde::Deserialize)]
 struct CatalogFile {
@@ -253,7 +251,6 @@ pub fn build_plan(ids: &[String], now_ms: i64) -> Result<DebloatPlan, DebloatErr
     })
 }
 
-
 pub struct DebloatBackups {
     dir: PathBuf,
 }
@@ -343,7 +340,6 @@ fn with_hive(item_id: &str, key: &str) -> String {
         })
         .unwrap_or_else(|| key.to_owned())
 }
-
 
 fn value_matches(target: &str, current: Option<&str>) -> bool {
     if target == "delete" {
@@ -454,7 +450,6 @@ pub fn app_installed(target: &str, installed: &[String]) -> bool {
         .filter(|name| !name.is_empty())
         .any(|name| installed.iter().any(|package| package.starts_with(&name)))
 }
-
 
 pub fn apply(
     plan: &DebloatPlan,
@@ -752,7 +747,6 @@ fn remove_app(package: &str) -> Result<(), DebloatError> {
         ))
     }
 }
-
 
 #[cfg(windows)]
 mod registry {

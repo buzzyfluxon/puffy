@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 pub mod audit;
 mod idle;
 pub mod ipc;
@@ -179,7 +178,6 @@ pub fn run() {
 
             let autostarted =
                 std::env::args().any(|arg| arg == core_system::autostart::AUTOSTART_ARG);
-
 
             let registered = signin::is_enabled();
             if registered != store.get().start_with_windows {

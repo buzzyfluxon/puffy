@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use crate::{DeviceDriver, DriverCategory, problems};
 
 const SKIPPED_PREFIXES: &[&str] = &["SWD\\", "STORAGE\\VOLUME", "ROOT\\LEGACY_", "HTREE\\"];

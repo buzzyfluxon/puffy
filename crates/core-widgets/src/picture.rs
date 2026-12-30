@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use crate::WidgetError;
 
 #[cfg_attr(not(windows), allow(dead_code))]

@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 
 mod engine;
@@ -234,7 +233,11 @@ fn wait_for_app(args: &Args, app_exe: &Path, handle: &Handle) -> Result<(), Stop
             return Err(Stop::new("Cancelled", "", false));
         }
         if !asked {
-            handle.working("Close the app to continue", "Close Puffy (also from the tray icon). The update continues by itself.", None);
+            handle.working(
+                "Close the app to continue",
+                "Close Puffy (also from the tray icon). The update continues by itself.",
+                None,
+            );
             asked = true;
         }
         std::thread::sleep(Duration::from_millis(700));

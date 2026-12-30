@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
@@ -31,13 +30,7 @@ fn close_to_tray(app: &AppHandle) -> bool {
 }
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
-    let open = MenuItem::with_id(
-        app,
-        MENU_OPEN,
-        "Open Puffy",
-        true,
-        None::<&str>,
-    )?;
+    let open = MenuItem::with_id(app, MENU_OPEN, "Open Puffy", true, None::<&str>)?;
     let toggle = CheckMenuItem::with_id(
         app,
         MENU_CLOSE_TO_TRAY,

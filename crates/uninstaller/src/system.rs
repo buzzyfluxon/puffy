@@ -1,7 +1,6 @@
 // Copyright 2026 Tahsan Ahmed Rafat and contributors
 // SPDX-License-Identifier: Apache-2.0
 
-
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
@@ -27,8 +26,7 @@ use crate::rules::{APP_EXE, is_in};
 
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-const INSTALLED: &str =
-    r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Puffy";
+const INSTALLED: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Puffy";
 
 pub fn wide(text: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
     text.as_ref().encode_wide().chain([0]).collect()
